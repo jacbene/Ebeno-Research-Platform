@@ -1,6 +1,9 @@
+// frontend/src/pages/admin/UsersPage.tsx
 import { useEffect, useState } from 'react';
 import { api } from '../../services/api';
 import { useTranslation } from 'react-i18next';
+import { useToast } from '../../context/ToastContext';
+import { ConfirmModal } from '../../components/ui/ConfirmModal';
 
 interface User {
   id: string;
@@ -13,15 +16,25 @@ interface User {
   isSuspended?: boolean;
 }
 
+type PendingAction =
+  | { type: 'role'; userId: string; value: string; message: string }
+  | { type: 'suspend'; userId: string; value: boolean; message: string };
+
 export default function UsersPage() {
   const { t } = useTranslation();
+  const toast = useToast();
+
   const [users, setUsers] = useState<User[]>([]);
   const [loading, setLoading] = useState(true);
+  const [pendingAction, setPendingAction] = useState<PendingAction | null>(null);
 
   const fetchUsers = () => {
     api.get('/admin/users')
       .then(res => setUsers(res.data.users))
-      .catch(err => console.error("Erreur chargement users:", err))
+      .catch(err => {
+        console.error("Erreur chargement users:", err);
+        toast.addToast({ type: 'error', title: 'Erreur chargement utilisateurs' });
+      })
       .finally(() => setLoading(false));
   };
 
@@ -29,24 +42,48 @@ export default function UsersPage() {
     fetchUsers();
   }, []);
 
-  const handleRoleChange = async (id: string, newRole: string) => {
-    if (!window.confirm(`Confirmer le changement de rôle en ${newRole} ?`)) return;
-    try {
-      await api.patch(`/admin/users/${id}/role`, { role: newRole });
-      setUsers(prev => prev.map(u => u.id === id ? { ...u, role: newRole } : u));
-    } catch (err: any) {
-      alert(err.response?.data?.error || "Erreur");
-    }
+  const handleRoleChange = (id: string, newRole: string) => {
+    setPendingAction({
+      type: 'role',
+      userId: id,
+      value: newRole,
+      message: `Confirmer le changement de rôle en ${newRole} ?`,
+    });
   };
 
-  const handleSuspend = async (id: string, currentStatus: boolean) => {
-    const action = currentStatus ? "réactiver" : "suspendre";
-    if (!window.confirm(`Voulez-vous vraiment ${action} cet utilisateur ?`)) return;
+  const handleSuspend = (id: string, currentStatus: boolean) => {
+    const action = currentStatus ? 'réactiver' : 'suspendre';
+    setPendingAction({
+      type: 'suspend',
+      userId: id,
+      value: !currentStatus,
+      message: `Voulez-vous vraiment ${action} cet utilisateur ?`,
+    });
+  };
+
+  const confirmAction = async () => {
+    if (!pendingAction) return;
+    const action = pendingAction;
+    setPendingAction(null);
+
     try {
-      await api.patch(`/admin/users/${id}/suspend`, { suspended: !currentStatus });
-      setUsers(prev => prev.map(u => u.id === id ? { ...u, isSuspended: !currentStatus } : u));
+      if (action.type === 'role') {
+        await api.patch(`/admin/users/${action.userId}/role`, { role: action.value });
+        setUsers(prev => prev.map(u => u.id === action.userId ? { ...u, role: action.value } : u));
+        toast.addToast({ type: 'success', title: `Rôle mis à jour en ${action.value}` });
+      } else if (action.type === 'suspend') {
+        await api.patch(`/admin/users/${action.userId}/suspend`, { suspended: action.value });
+        setUsers(prev => prev.map(u => u.id === action.userId ? { ...u, isSuspended: action.value } : u));
+        toast.addToast({
+          type: 'success',
+          title: action.value ? 'Utilisateur suspendu' : 'Utilisateur réactivé',
+        });
+      }
     } catch (err: any) {
-      alert(err.response?.data?.error || "Erreur");
+      toast.addToast({
+        type: 'error',
+        title: err.response?.data?.error || 'Erreur lors de l\'opération',
+      });
     }
   };
 
@@ -54,20 +91,29 @@ export default function UsersPage() {
     const amountStr = window.prompt("Combien de crédits IA ajouter ? (ex: 1000)", "1000");
     if (!amountStr) return;
     const amount = parseInt(amountStr, 10);
-    if (isNaN(amount)) return alert("Montant invalide");
+    if (isNaN(amount) || amount <= 0) {
+      toast.addToast({ type: 'error', title: 'Montant invalide' });
+      return;
+    }
 
     try {
       await api.post(`/admin/users/${id}/credits`, { amount });
-      alert(`✅ ${amount} crédits ajoutés avec succès !`);
+      toast.addToast({
+        type: 'success',
+        title: `${amount} crédits ajoutés avec succès`,
+      });
     } catch (err: any) {
-      alert(err.response?.data?.error || "Erreur");
+      toast.addToast({
+        type: 'error',
+        title: err.response?.data?.error || 'Erreur lors de l\'ajout de crédits',
+      });
     }
   };
 
   return (
     <div>
       <h1 className="text-3xl font-bold mb-8 text-white">{t('AdminPanel.usersPage')}</h1>
-      
+
       {loading ? (
         <p className="text-gray-400">{t('common.loading')}</p>
       ) : (
@@ -95,8 +141,8 @@ export default function UsersPage() {
                         value={u.role}
                         onChange={(e) => handleRoleChange(u.id, e.target.value)}
                         className={`px-3 py-1 rounded text-xs font-bold border outline-none cursor-pointer ${
-                          u.role === 'ADMIN' 
-                            ? 'bg-red-900/50 text-red-300 border-red-700' 
+                          u.role === 'ADMIN'
+                            ? 'bg-red-900/50 text-red-300 border-red-700'
                             : 'bg-blue-900/50 text-blue-300 border-blue-700'
                         }`}
                       >
@@ -120,18 +166,18 @@ export default function UsersPage() {
                     </td>
                     <td className="px-6 py-4">
                       <div className="flex gap-2">
-                        <button 
+                        <button
                           onClick={() => handleAddCredits(u.id)}
                           className="px-3 py-1 bg-blue-600 hover:bg-blue-700 text-white rounded text-xs transition-colors"
                           title="Ajouter des crédits IA"
                         >
                           + Crédits
                         </button>
-                        <button 
+                        <button
                           onClick={() => handleSuspend(u.id, !!u.isSuspended)}
                           className={`px-3 py-1 rounded text-xs transition-colors ${
-                            u.isSuspended 
-                              ? 'bg-green-600 hover:bg-green-700 text-white' 
+                            u.isSuspended
+                              ? 'bg-green-600 hover:bg-green-700 text-white'
                               : 'bg-red-600 hover:bg-red-700 text-white'
                           }`}
                         >
@@ -146,6 +192,15 @@ export default function UsersPage() {
           </div>
         </div>
       )}
+
+      <ConfirmModal
+        isOpen={!!pendingAction}
+        title="Confirmation"
+        message={pendingAction?.message || ''}
+        isDanger={pendingAction?.type === 'suspend' && pendingAction?.value === true}
+        onConfirm={confirmAction}
+        onCancel={() => setPendingAction(null)}
+      />
     </div>
   );
 }
