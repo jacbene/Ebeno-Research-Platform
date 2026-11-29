@@ -101,7 +101,7 @@ y | Opérationnel |
 
 | Rôle | Email | Mot de passe |
 |---|---|---|
-| Admin / Pro | jacquesbene301@gmail.com | Berny752901 |
+| Admin / Pro | contact@ebenoresearch.com | Berny752901 |
 | Free | test@test.com | 123456 |
 | Organisation | Université de Test (owner: jacquesbene301) | — |
 

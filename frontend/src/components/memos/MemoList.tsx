@@ -13,6 +13,7 @@ import {
   Plus
 } from 'lucide-react';
 import MemoEditor from './MemoEditor.js';
+import { ConfirmModal } from '../ui/ConfirmModal';
 
 interface MemoListProps {
   projectId: string;
@@ -28,6 +29,7 @@ const MemoList: React.FC<MemoListProps> = ({ projectId }) => {
   const [showCreateForm, setShowCreateForm] = useState(false);
   const [editingMemoId, setEditingMemoId] = useState<string | null>(null);
   const [selectedMemoId, setSelectedMemoId] = useState<string | null>(null);
+  const [memoToDelete, setMemoToDelete] = useState<string | null>(null);
 
   useEffect(() => {
     fetchProjectMemos(searchQuery);
@@ -38,11 +40,15 @@ const MemoList: React.FC<MemoListProps> = ({ projectId }) => {
     fetchProjectMemos(searchQuery);
   };
 
-  const handleDelete = async (memoId: string) => {
-    if (window.confirm('Êtes-vous sûr de vouloir supprimer ce mémo ?')) {
-      await deleteMemo(memoId);
-    }
-  };
+const handleDelete = (memoId: string) => {
+  setMemoToDelete(memoId);
+};
+
+const confirmDelete = async () => {
+  if (!memoToDelete) return;
+  await deleteMemo(memoToDelete);
+  setMemoToDelete(null);
+};
 
   const filteredMemos = memos.filter(memo => {
     if (filter === 'all') return true;
@@ -352,6 +358,14 @@ const MemoList: React.FC<MemoListProps> = ({ projectId }) => {
           ))
         )}
       </div>
+<ConfirmModal
+  isOpen={!!memoToDelete}
+  title="Supprimer ce mémo"
+  message="Êtes-vous sûr de vouloir supprimer ce mémo ? Cette action est irréversible."
+  isDanger
+  onConfirm={confirmDelete}
+  onCancel={() => setMemoToDelete(null)}
+/>      
     </div>
   );
 }

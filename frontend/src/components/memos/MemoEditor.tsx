@@ -15,6 +15,8 @@ import {
   Brain,
   Sparkles
 } from 'lucide-react';
+import { useToast } from '../../context/ToastContext';
+import { ConfirmModal } from '../ui/ConfirmModal';
 
 interface MemoEditorProps {
   projectId: string;
@@ -59,6 +61,8 @@ const MemoEditor: React.FC<MemoEditorProps> = ({
   const [annotationId, setAnnotationId] = useState(initialData?.annotationId || '');
   const [showLinkPanel, setShowLinkPanel] = useState(false);
   const [isEditing, setIsEditing] = useState(!memoId);
+  const toast = useToast();
+  const [showDeleteConfirm, setShowDeleteConfirm] = useState(false);
 
   // Charger le mémo existant si memoId est fourni
   useEffect(() => {
@@ -87,7 +91,7 @@ const MemoEditor: React.FC<MemoEditorProps> = ({
 
   const handleSave = async () => {
     if (!title.trim() || !content.trim()) {
-      alert('Le titre et le contenu sont requis');
+      toast.addToast({ type: 'error', title: 'Le titre et le contenu sont requis' });
       return;
     }
 
@@ -123,21 +127,23 @@ const MemoEditor: React.FC<MemoEditorProps> = ({
     }
   };
 
-  const handleDelete = async () => {
-    if (!memoId || !window.confirm('Êtes-vous sûr de vouloir supprimer ce mémo ?')) {
-      return;
-    }
+const handleDelete = () => {
+  if (!memoId) return;
+  setShowDeleteConfirm(true);
+};
 
-    const result = await deleteMemo(memoId);
-    if (result.success && onDelete) {
-      onDelete(memoId);
-    }
-  };
+const confirmDelete = async () => {
+  if (!memoId) return;
+  setShowDeleteConfirm(false);
+  const result = await deleteMemo(memoId);
+  if (result.success && onDelete) {
+    onDelete(memoId);
+  }
+};
 
-  const handleGenerateWithAI = async () => {
-    // Utiliser l'IA pour générer un contenu basé sur le contexte
-    alert('Génération IA à venir - Cette fonctionnalité utilisera DeepSeek');
-  };
+const handleGenerateWithAI = async () => {
+  toast.addToast({ type: 'info', title: 'Génération IA à venir', message: 'Cette fonctionnalité utilisera Ollama ou DeepSeek.' });
+};
 
   const getLinkedItemInfo = () => {
     if (!currentMemo) return null;
@@ -434,6 +440,14 @@ const MemoEditor: React.FC<MemoEditorProps> = ({
           </div>
         </div>
       )}
+<ConfirmModal
+  isOpen={showDeleteConfirm}
+  title="Supprimer ce mémo"
+  message="Êtes-vous sûr de vouloir supprimer ce mémo ? Cette action est irréversible."
+  isDanger
+  onConfirm={confirmDelete}
+  onCancel={() => setShowDeleteConfirm(false)}
+/>      
     </div>
   );
 };

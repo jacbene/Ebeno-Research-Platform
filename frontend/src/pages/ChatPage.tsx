@@ -10,6 +10,8 @@ import './ChatPage.css';
 import remarkGfm from 'remark-gfm';
 import { jsPDF } from 'jspdf';
 import html2canvas from 'html2canvas';
+import { useToast } from '../context/ToastContext';
+import { ConfirmModal } from '../components/ui/ConfirmModal';
 
 // ═══════════════════════════════════════════════════════════
 // Types
@@ -55,6 +57,7 @@ const ChatPage: React.FC = () => {
   const { t, i18n } = useTranslation();
   const toast = useToast(); // ✅ DOIT ÊTRE DÉCLARÉ AVANT checkQuotaWarning
   const [searchParams, setSearchParams] = useSearchParams();
+  const [confirmDeleteId, setConfirmDeleteId] = useState<string | null>(null);
 
   // ✅ Fonction pour afficher les alertes de quota (50% / 80% / 100%)
   const checkQuotaWarning = useCallback((quota?: { used: number; limit: number }) => {
@@ -381,21 +384,30 @@ const ChatPage: React.FC = () => {
   // ═══════════════════════════════════════════════════════════
   // 6. Supprimer une conversation
   // ═══════════════════════════════════════════════════════════
-  const deleteConversation = async (id: string, e: React.MouseEvent) => {
-    e.stopPropagation();
-    if (!window.confirm('Supprimer cette conversation ?')) return;
+// Étape 1 : Le clic ouvre la modale de confirmation
+const handleDeleteClick = (id: string, e: React.MouseEvent) => {
+  e.stopPropagation();
+  setConfirmDeleteId(id);
+};
 
-    try {
-      await api.delete(`/chat/conversations/${id}`);
-      setConversations((prev) => prev.filter((c) => c.id !== id));
-      if (selectedConversationId === id) {
-        setSelectedConversationId('');
-        setMessages([]);
-      }
-    } catch (err: any) {
-      setError(err.message || 'Erreur suppression');
+// Étape 2 : La confirmation dans la modale déclenche la vraie suppression
+const confirmDeleteConversation = async () => {
+  if (!confirmDeleteId) return;
+  const id = confirmDeleteId;
+  setConfirmDeleteId(null);
+
+  try {
+    await api.delete(`/chat/conversations/${id}`);
+    setConversations((prev) => prev.filter((c) => c.id !== id));
+    if (selectedConversationId === id) {
+      setSelectedConversationId('');
+      setMessages([]);
     }
-  };
+    toast.addToast({ type: 'success', title: 'Conversation supprimée' });
+  } catch (err: any) {
+    setError(err.message || 'Erreur suppression');
+  }
+};  
 
   // ═══════════════════════════════════════════════════════════
   // 7. Changer de projet
@@ -618,7 +630,7 @@ const saveToProject = async () => {
               </div>
               <button
                 className="conv-delete"
-                onClick={(e) => deleteConversation(c.id, e)}
+                onClick={(e) => handleDeleteClick(conv.id, e)}
                 title="Supprimer"
               >
                 ×
@@ -808,6 +820,14 @@ const saveToProject = async () => {
           onClick={() => setSidebarOpen(false)}
         />
       )}
+<ConfirmModal
+  isOpen={!!confirmDeleteId}
+  title="Supprimer la conversation"
+  message="Êtes-vous sûr de vouloir supprimer cette conversation ? Cette action est irréversible."
+  isDanger
+  onConfirm={confirmDeleteConversation}
+  onCancel={() => setConfirmDeleteId(null)}
+/>      
     </div>
   );
 };

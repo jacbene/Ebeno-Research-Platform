@@ -461,7 +461,7 @@ const [codeRefresh, setCodeRefresh] = useState(0);
       await fetchProjectData();
     } catch (error: any) {
       console.error('❌ Erreur suppression:', error);
-      alert(error.response?.data?.error || t('projectDetail.trash.deleteError'));
+      toast.addToast({ type: 'error', title: t('projectDetail.trash.deleteError'), message: error.response?.data?.error });
     } finally {
       setDeletingId(null);
     }
@@ -480,7 +480,7 @@ const [codeRefresh, setCodeRefresh] = useState(0);
       await fetchProjectData();
     } catch (error: any) {
       console.error('❌ Erreur restauration:', error);
-      alert(error.response?.data?.error || t('projectDetail.trash.restoreError'));
+      toast.addToast({ type: 'error', title: t('projectDetail.trash.restoreError'), message: error.response?.data?.error });
     } finally {
       setDeletingId(null);
     }
@@ -500,7 +500,7 @@ const [codeRefresh, setCodeRefresh] = useState(0);
       await fetchProjectData();
     } catch (error: any) {
       console.error('❌ Erreur suppression définitive:', error);
-      alert(error.response?.data?.error || t('projectDetail.trash.deleteError'));
+      toast.addToast({ type: 'error', title: t('projectDetail.trash.deleteError'), message: error.response?.data?.error });
     } finally {
       setDeletingId(null);
     }
@@ -509,7 +509,7 @@ const [codeRefresh, setCodeRefresh] = useState(0);
   const emptyTrash = async () => {
     const total = trashedFiles.length + trashedTranscriptions.length;
     if (total === 0) {
-      alert(t('projectDetail.trash.emptyAlready'));
+      toast.addToast({ type: 'info', title: t('projectDetail.trash.emptyAlready') });
       return;
     }
     if (!confirm(t('projectDetail.trash.emptyConfirm', { count: total }))) {
@@ -523,10 +523,10 @@ const [codeRefresh, setCodeRefresh] = useState(0);
         await api.delete(`/transcriptions/trash/empty?projectId=${encodedId}`);
       }
       await fetchProjectData();
-      alert(t('projectDetail.trash.emptySuccess'));
+      toast.addToast({ type: 'success', title: t('projectDetail.trash.emptySuccess') });
     } catch (error: any) {
       console.error('❌ Erreur vidage corbeille:', error);
-      alert(error.response?.data?.error || t('projectDetail.trash.emptyError'));
+      toast.addToast({ type: 'error', title: t('projectDetail.trash.emptyError'), message: error.response?.data?.error });
     }
   };
 
@@ -547,7 +547,7 @@ const [codeRefresh, setCodeRefresh] = useState(0);
       window.URL.revokeObjectURL(url);
     } catch (error) {
       console.error('Erreur export:', error);
-      alert(t('projectDetail.actions.exporting'));
+      toast.addToast({ type: 'info', title: t('projectDetail.actions.exporting') });
     } finally {
       setExporting(false);
     }
