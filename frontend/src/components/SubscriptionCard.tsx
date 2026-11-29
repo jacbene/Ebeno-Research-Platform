@@ -3,6 +3,7 @@ import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { api } from '../services/api';
 import { useTranslation } from 'react-i18next';
+import { useToast } from '../context/ToastContext';
 
 // ✅ NOUVEAU : Interface pour les props
 interface SubscriptionCardProps {
@@ -21,6 +22,7 @@ interface SubscriptionCardProps {
 
 export const SubscriptionCard: React.FC<SubscriptionCardProps> = ({ aiQuota }) => {
   const { t } = useTranslation();
+  const toast = useToast();
   const [data, setData] = useState<{ subscription: any; usage: any } | null>(null);
   const [loading, setLoading] = useState(true);
   const [portalLoading, setPortalLoading] = useState(false);
@@ -39,12 +41,12 @@ export const SubscriptionCard: React.FC<SubscriptionCardProps> = ({ aiQuota }) =
       if (res.data.success && res.data.url) {
         window.location.href = res.data.url;
       } else {
-        alert("Impossible d'ouvrir le portail de facturation.");
+        toast.addToast({ type: 'error', title: "Impossible d'ouvrir le portail de facturation." });
       }
     } catch (err: any) {
       console.error("Erreur portail:", err);
       const message = err.response?.data?.error || "Une erreur est survenue.";
-      alert(message);
+      toast.addToast({ type: 'error', title: message });
     } finally {
       setPortalLoading(false);
     }

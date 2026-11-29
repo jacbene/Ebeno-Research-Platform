@@ -437,7 +437,7 @@ const [translateTarget, setTranslateTarget] = useState<{
 
   const createDocument = async () => {
     if (!rawProjectId) {
-      alert(t('collaboration.selectProjectAlert'));
+      toast.addToast({ type: 'info', title: t('collaboration.selectProjectAlert') });
       return;
     }
 
@@ -457,7 +457,7 @@ const [translateTarget, setTranslateTarget] = useState<{
       }
     } catch (error: any) {
       console.error('❌ Erreur création document:', error);
-      alert(error.response?.data?.message || t('collaboration.toasts.createFailed'));
+      toast.addToast({ type: 'error', title: error.response?.data?.message || t('collaboration.toasts.createFailed') });
     } finally {
       setCreating(false);
     }
@@ -568,7 +568,7 @@ const [translateTarget, setTranslateTarget] = useState<{
 
     if (navigator.clipboard) {
       navigator.clipboard.writeText(msg);
-      alert(t('collaboration.members.shareCopied', { name: member.name || member.email }));
+      toast.addToast({ type: 'success', title: t('collaboration.members.shareCopied', { name: member.name || member.email }) });
     } else {
       prompt(t('collaboration.members.sharePrompt'), msg);
     }

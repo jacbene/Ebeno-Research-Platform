@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { useTheme } from '../context/ThemeContext';
 import { Button } from './ui/Button';
 import { api } from '../services/api';
+import { useToast } from '../context/ToastContext';
 
 interface SummaryButtonProps {
   documentId: string;
@@ -17,6 +18,7 @@ export const SummaryButton: React.FC<SummaryButtonProps> = ({
   existingSummary,
 }) => {
   const { colors } = useTheme();
+  const toast = useToast();
   const [loading, setLoading] = useState(false);
   const [summary, setSummary] = useState<string | null>(existingSummary || null);
   const [expanded, setExpanded] = useState(false);
@@ -30,11 +32,11 @@ export const SummaryButton: React.FC<SummaryButtonProps> = ({
         onSummaryGenerated(response.data.summary);
         setExpanded(true);
       } else {
-        alert(response.data.error || 'Erreur lors de la génération du résumé');
+       toast.addToast({ type: 'error', title: response.data.error || 'Erreur lors de la génération du résumé' });
       }
     } catch (error) {
       console.error('Erreur:', error);
-      alert('Erreur de connexion au serveur');
+      toast.addToast({ type: 'error', title: 'Erreur de connexion au serveur' });
     } finally {
       setLoading(false);
     }

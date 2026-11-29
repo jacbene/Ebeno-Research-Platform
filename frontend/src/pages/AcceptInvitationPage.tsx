@@ -2,11 +2,13 @@ import { useEffect, useState } from 'react';
 import { useSearchParams, useNavigate } from 'react-router-dom';
 import { api } from '../services/api';
 import { useTranslation } from 'react-i18next';
+import { useToast } from '../context/ToastContext';
 
 export default function AcceptInvitationPage() {
   const [searchParams] = useSearchParams();
   const navigate = useNavigate();
   const { t } = useTranslation();
+  const toast = useToast();
   const token = searchParams.get('token');
 
   const [loading, setLoading] = useState(true);
@@ -48,7 +50,7 @@ export default function AcceptInvitationPage() {
     setAccepting(true);
     try {
       await api.post(`/organizations/invitations/${token}/accept`);
-      alert("🎉 Félicitations ! Vous avez rejoint l'organisation.");
+      toast.addToast({ type: 'success', title: "🎉 Félicitations ! Vous avez rejoint l'organisation." });
       navigate('/settings'); // Redirection vers les paramètres pour voir l'organisation
     } catch (err: any) {
       setError(err.response?.data?.error || "Erreur lors de l'acceptation.");
