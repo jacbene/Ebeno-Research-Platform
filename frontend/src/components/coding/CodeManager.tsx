@@ -9,6 +9,7 @@ import {
   ChevronRight,
   FolderTree
 } from 'lucide-react';
+import { ConfirmModal } from '../ui/ConfirmModal';
 
 interface CodeManagerProps {
   projectId: string;
@@ -28,6 +29,7 @@ const CodeManager: React.FC<CodeManagerProps> = ({ projectId }) => {
   const [showCreateForm, setShowCreateForm] = useState(false);
   const [editingCodeId, setEditingCodeId] = useState<string | null>(null);
   const [expandedCodes, setExpandedCodes] = useState<Set<string>>(new Set());
+  const [pendingDeleteId, setPendingDeleteId] = useState<string | null>(null);
   const [newCode, setNewCode] = useState({
     name: '',
     description: '',
@@ -77,11 +79,15 @@ const CodeManager: React.FC<CodeManagerProps> = ({ projectId }) => {
     }
   };
 
-  const handleDeleteCode = async (codeId: string) => {
-    if (window.confirm('Êtes-vous sûr de vouloir supprimer ce code ?')) {
-      await deleteCode(codeId);
-    }
-  };
+const handleDeleteCode = (codeId: string) => {
+  setPendingDeleteId(codeId);
+};
+
+const confirmDeleteCode = async () => {
+  if (!pendingDeleteId) return;
+  await deleteCode(pendingDeleteId);
+  setPendingDeleteId(null);
+};
 
   const renderCodeTree = (parentId: string | null = null, level = 0) => {
     const childCodes = codes.filter(code => code.parentId === parentId);
@@ -385,6 +391,14 @@ const CodeManager: React.FC<CodeManagerProps> = ({ projectId }) => {
           )}
         </div>
       </div>
+      <ConfirmModal
+        isOpen={!!pendingDeleteId}
+        title="Supprimer le code"
+        message="Êtes-vous sûr de vouloir supprimer ce code ? Les segments associés seront également supprimés."
+        isDanger
+        onConfirm={confirmDeleteCode}
+        onCancel={() => setPendingDeleteId(null)}
+      />
     </div>
   );
 };
