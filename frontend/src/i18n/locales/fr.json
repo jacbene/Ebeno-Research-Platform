@@ -46,7 +46,14 @@
   "benefit3Desc": "Abonnement Pro, Institution, ou crédits à l'unité. Sans engagement.",
   "finalCtaTitle": "Prêt à transformer votre recherche ?",
   "finalCtaSubtitle": "Rejoignez les chercheurs qui gagnent des heures sur leur analyse qualitative.",
-  "finalCta": "Créer mon compte gratuit"
+  "finalCta": "Créer mon compte gratuit",
+  "institutionsTitle": "Pour les Universités & Laboratoires",
+  "institutionsDesc": "Exigences RGPD strictes ? Données de recherche sensibles ? Déployez Ebeno sur votre propre infrastructure (Self-Hosted) en quelques minutes avec Docker. Aucune donnée ne quitte vos serveurs.",
+  "institutionsFeature1": "100% Souverain (Ollama, Whisper Local, MinIO)",
+  "institutionsFeature2": "11 services conteneurisés prêts à l'emploi",
+  "institutionsFeature3": "Guide de déploiement DSI inclus",
+  "institutionsViewGuide": "Voir le guide de déploiement",
+  "institutionsRequestQuote": "Demander un devis annuel"
 },
   "auth": {
     "appName": "Ebeno Research Platform",
@@ -241,7 +248,11 @@
   "success": "Paiement initié",
   "successMsg": "Vérifiez votre téléphone pour valider.",
   "error": "Impossible d'initier le paiement",
-  "errorMsg": "Impossible d'initier le paiement par carte"
+  "errorMsg": "Impossible d'initier le paiement par carte", 
+  "comingSoonTitle": "Paiements bientôt disponibles",
+  "comingSoonDesc": "Les paiements en ligne seront activés prochainement. Contactez-nous pour un paiement manuel.",
+  "notifyMe": "Me notifier",
+  "continueToPayment": "Continuer vers le paiement"
 },
 "admin": {
   "email": {

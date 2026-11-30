@@ -38,21 +38,21 @@ export const PaymentModal: React.FC<PaymentModalProps> = ({
       <div style={{ position: 'fixed', inset: 0, backgroundColor: 'rgba(0,0,0,0.6)', display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 10000, padding: '20px' }}>
         <div style={{ backgroundColor: '#fff', borderRadius: '12px', padding: '32px', maxWidth: '420px', width: '100%', textAlign: 'center' }}>
           <div style={{ fontSize: '48px', marginBottom: '16px' }}>🚀</div>
-          <h3 style={{ fontSize: '18px', fontWeight: 'bold', marginBottom: '8px' }}>Paiements bientôt disponibles</h3>
+          <h3 style={{ fontSize: '18px', fontWeight: 'bold', marginBottom: '8px' }}>{t('payment.comingSoonTitle')}</h3>
           <p style={{ color: '#666', fontSize: '14px', marginBottom: '20px' }}>
-            Les paiements en ligne seront activés prochainement. Contactez-nous pour un paiement manuel.
+            {t('payment.comingSoonDesc')}
           </p>
           <a
             href="mailto:contact@ebenoresearch.com?subject=Notification%20ouverture%20paiements"
             style={{ display: 'block', width: '100%', backgroundColor: '#4A6CF7', color: '#fff', padding: '12px', borderRadius: '8px', textDecoration: 'none', fontWeight: 'bold', boxSizing: 'border-box' }}
           >
-            Me notifier
+            {t('payment.notifyMe')}
           </a>
           <button
             onClick={onClose}
             style={{ marginTop: '12px', background: 'none', border: 'none', color: '#666', cursor: 'pointer', fontSize: '14px' }}
           >
-            Fermer
+            {t('common.close')}
           </button>
         </div>
       </div>

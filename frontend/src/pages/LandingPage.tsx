@@ -161,19 +161,17 @@ export default function LandingPage() {
         <div className="max-w-5xl mx-auto">
           <div className="bg-blue-900 dark:bg-blue-950 rounded-3xl p-8 md:p-12 text-white overflow-hidden relative">
             <div className="relative z-10 md:w-2/3">
-              <h2 className="text-3xl md:text-4xl font-extrabold mb-4">Pour les Universités & Laboratoires</h2>
+              <h2 className="text-3xl md:text-4xl font-extrabold mb-4">{t('landing.institutionsTitle')}</h2>
               <p className="text-blue-100 text-lg mb-8">
-                Exigences RGPD strictes ? Données de recherche sensibles ? 
-                Déployez Ebeno sur votre propre infrastructure (Self-Hosted) en quelques minutes avec Docker. 
-                Aucune donnée ne quitte vos serveurs.
+                {t('landing.institutionsDesc')}
               </p>
-              <ul className="space-y-3 mb-8">
-                <li className="flex items-center gap-3">✅ <span>100% Souverain (Ollama, Whisper Local, MinIO)</span></li>
-                <li className="flex items-center gap-3">✅ <span>11 services conteneurisés prêts à l'emploi</span></li>
-                <li className="flex items-center gap-3">✅ <span>Guide de déploiement DSI inclus</span></li>
-              </ul>
+<ul className="space-y-3 mb-8">
+  <li className="flex items-center gap-3">✅ <span>{t('landing.institutionsFeature1')}</span></li>
+  <li className="flex items-center gap-3">✅ <span>{t('landing.institutionsFeature2')}</span></li>
+  <li className="flex items-center gap-3">✅ <span>{t('landing.institutionsFeature3')}</span></li>
+</ul>
               <Link to="/docs/deployment" className="inline-block bg-white text-blue-900 font-bold py-3 px-6 rounded-lg hover:bg-blue-50 transition-colors">
-                Voir le guide de déploiement →
+                  {t('landing.institutionsViewGuide')} →
               </Link>
             </div>
             {/* Éléments décoratifs */}

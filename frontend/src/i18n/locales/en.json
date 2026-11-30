@@ -46,7 +46,14 @@
   "benefit3Desc": "Pro subscription, Institution, or pay-as-you-go credits. No commitment.",
   "finalCtaTitle": "Ready to transform your research?",
   "finalCtaSubtitle": "Join researchers who save hours on their qualitative analysis.",
-  "finalCta": "Create my free account"
+  "finalCta": "Create my free account",
+  "institutionsTitle": "For Universities & Research Labs",
+  "institutionsDesc": "Strict GDPR requirements? Sensitive research data? Deploy Ebeno on your own infrastructure (Self-Hosted) in minutes with Docker. No data leaves your servers.",
+  "institutionsFeature1": "100% Sovereign (Ollama, Whisper Local, MinIO)",
+  "institutionsFeature2": "11 pre-configured Docker services",
+  "institutionsFeature3": "DSI deployment guide included",
+  "institutionsViewGuide": "View deployment guide",
+  "institutionsRequestQuote": "Request annual quote"
 },
   "auth": {
     "appName": "Ebeno Research Platform",
@@ -241,7 +248,11 @@
   "success": "Payment initiated",
   "successMsg": "Check your phone to validate.",
   "error": "Could not initiate payment",
-  "errorMsg": "Could not initiate card payment"
+  "errorMsg": "Could not initiate card payment",
+  "comingSoonTitle": "Payments coming soon",
+  "comingSoonDesc": "Online payments will be enabled shortly. Contact us for manual payment.",
+  "notifyMe": "Notify me",
+  "continueToPayment": "Continue to payment"
 },
 "admin": {
   "email": {
