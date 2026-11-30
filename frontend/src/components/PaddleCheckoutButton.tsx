@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { useToast } from '../context/ToastContext';
 import { initializePaddle, Paddle } from '@paddle/paddle-js';
 
 interface Props {
@@ -9,6 +10,7 @@ interface Props {
 }
 
 export const PaddleCheckoutButton = ({ priceId, label, className, onSuccess }: Props) => {
+  const toast = useToast();
   const [paddle, setPaddle] = useState<Paddle | null>(null);
   const [isInitializing, setIsInitializing] = useState(true);
 
@@ -29,11 +31,11 @@ export const PaddleCheckoutButton = ({ priceId, label, className, onSuccess }: P
     const currentUser = JSON.parse(localStorage.getItem('user') || 'null');
 
     if (!paddle) {
-      alert("Paddle n'est pas encore prêt. Attends 2 secondes et réessaie.");
+      toast.addToast({ type: 'info', title: 'Chargement en cours', message: 'Patientez un instant.' });
       return;
     }
     if (!currentUser) {
-      alert("Tu dois être connecté pour t'abonner.");
+      toast.addToast({ type: 'error', title: 'Non connecté', message: 'Connectez-vous pour vous abonner.' });
       return;
     }
 

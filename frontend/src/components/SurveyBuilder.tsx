@@ -1,5 +1,6 @@
 // src/features/surveys/components/SurveyBuilder.tsx
 import React, { useState, useEffect } from 'react';
+import { useToast } from '../context/ToastContext';
 import {
   Box,
   Container,
@@ -28,6 +29,7 @@ import {
 import { DragDropContext, Droppable, Draggable } from 'react-beautiful-dnd';
 import { surveyAPI } from '../../services/api/survey.api'; // Fixed import path
 
+  const toast = useToast();
 export const SurveyBuilder: React.FC<{ surveyId?: string }> = ({ surveyId }) => {
   const [survey, setSurvey] = useState({
     title: '',
@@ -128,10 +130,10 @@ export const SurveyBuilder: React.FC<{ surveyId?: string }> = ({ surveyId }) => 
         await surveyAPI.create(data);
       }
 
-      alert('Enquête sauvegardée avec succès');
+      toast.addToast({ type: 'success', title: 'Enquête sauvegardée' });
     } catch (error) {
       console.error('Erreur:', error);
-      alert('Erreur lors de la sauvegarde');
+      toast.addToast({ type: 'error', title: 'Erreur lors de la sauvegarde' });
     }
   };
 

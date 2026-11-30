@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { useToast } from '../context/ToastContext';
 import { useTranslation } from 'react-i18next';
 
 const STORAGE_KEY = 'install_banner_dismissed';
@@ -11,6 +12,7 @@ interface BeforeInstallPromptEvent extends Event {
 
 const InstallBanner: React.FC = () => {
   const { t } = useTranslation();
+  const toast = useToast();
   const [deferredPrompt, setDeferredPrompt] = useState<BeforeInstallPromptEvent | null>(null);
   const [visible, setVisible] = useState(false);
   const [isIOS, setIsIOS] = useState(false);
@@ -55,15 +57,17 @@ const InstallBanner: React.FC = () => {
   }, []);
 
   const handleInstall = async () => {
-    if (isIOS) {
-      alert(
-        t('install.iosInstructions', {
-          defaultValue:
-            "Appuyez sur le bouton Partager en bas de Safari, puis 'Sur l'écran d'accueil'.",
-        })
-      );
-      return;
-    }
+if (isIOS) {
+  toast.addToast({
+    type: 'info',
+    title: t('install.iosTitle', 'Installer sur iOS'),
+    message: t('install.iosInstructions', {
+      defaultValue:
+        "Appuyez sur Partager en bas de Safari, puis 'Sur l'écran d'accueil'.",
+    }),
+  });
+  return;
+}
 
     if (!deferredPrompt) return;
 

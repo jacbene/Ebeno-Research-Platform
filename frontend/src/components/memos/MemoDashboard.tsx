@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { useToast } from '../../context/ToastContext';
 import { useMemo } from '../../hooks/useMemo';
 import { 
   PieChart, 
@@ -32,6 +33,7 @@ interface MemoStatistics {
   recentMemos: any[];
 }
 
+  const toast = useToast();
 const MemoDashboard: React.FC<MemoDashboardProps> = ({ projectId }) => {
   const { 
     fetchStatistics,
@@ -53,7 +55,7 @@ const MemoDashboard: React.FC<MemoDashboardProps> = ({ projectId }) => {
   };
 
   const exportMemos = () => {
-    alert('Fonction d\'export à implémenter');
+  toast.addToast({ type: 'info', title: 'Export à venir', message: 'Fonctionnalité en cours de développement.' });
   };
 
   if (loading && !statistics) {

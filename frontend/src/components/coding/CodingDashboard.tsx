@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useCallback } from 'react';
+import { useToast } from '../../context/ToastContext';
 import { useCoding } from '../../hooks/useCoding';
 import { CodingStatistics } from '../../types/coding';
 import {
@@ -26,6 +27,7 @@ const StatCard: React.FC<{ icon: React.ReactNode; title: string; value: number |
   </div>
 );
 
+  const toast = useToast();
 const CodingDashboard: React.FC<CodingDashboardProps> = ({ projectId }) => {
   const { loading, error, fetchStatistics } = useCoding(projectId);
   const [statistics, setStatistics] = useState<CodingStatistics | null>(null);
@@ -44,7 +46,7 @@ const CodingDashboard: React.FC<CodingDashboardProps> = ({ projectId }) => {
 
   const exportAnnotations = () => {
     // Fonction d'export à implémenter
-    alert("Fonction d'export à implémenter");
+    toast.addToast({ type: 'info', title: 'Export à venir', message: 'Fonctionnalité en cours de développement.' });
   };
 
   if (loading && !statistics) {
