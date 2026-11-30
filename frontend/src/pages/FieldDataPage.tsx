@@ -1,4 +1,5 @@
 // frontend/src/pages/FieldDataPage.tsx
+import { ConfirmModal } from '../components/ui/ConfirmModal';
 // URL: /projects/:projectId/field-data
 import React, { useState, useEffect } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
@@ -43,6 +44,7 @@ import { MapContainer, TileLayer, Marker, Popup } from 'react-leaflet';
 import 'leaflet/dist/leaflet.css';
 import L from 'leaflet';
 import { api } from '@/services/api';
+import { ConfirmModal } from '../components/ui/ConfirmModal';
 
 // Fix pour les icônes Leaflet
 delete (L.Icon.Default.prototype as any)._getIconUrl;
@@ -59,6 +61,7 @@ export const FieldDataPage: React.FC = () => {
   const [fieldNotes, setFieldNotes] = useState<any[]>([]);
   const [showCreateDialog, setShowCreateDialog] = useState(false);
   const [showMap, setShowMap] = useState(false);
+  const [pendingDeleteId, setPendingDeleteId] = useState<string | null>(null);
   const [filters, setFilters] = useState({
     type: '',
     startDate: '',
@@ -125,19 +128,24 @@ export const FieldDataPage: React.FC = () => {
     }
   };
 
-  const handleDeleteFieldNote = async (id: string) => {
-    if (!window.confirm('Supprimer cette note ?')) return;
+const handleDeleteFieldNote = (id: string) => {
+  setPendingDeleteId(id);
+};
 
-    try {
-      await api.delete(`/field-data/${id}`);
-      setSnackbar({
-        open: true,
-        message: 'Note supprimée',
-        severity: 'success'
-      });
-      loadFieldNotes();
-    } catch (error) {
-      console.error('Erreur:', error);
+const confirmDeleteFieldNote = async () => {
+  if (!pendingDeleteId) return;
+  const id = pendingDeleteId;
+  setPendingDeleteId(null);
+  try {
+    await api.delete(`/field-data/${id}`);
+    setSnackbar({
+      open: true,
+      message: 'Note supprimée',
+      severity: 'success'
+    });
+    loadFieldNotes();
+  } catch (error) {
+    console.error('Erreur:', error);
       setSnackbar({
         open: true,
         message: 'Erreur lors de la suppression',
@@ -438,6 +446,14 @@ export const FieldDataPage: React.FC = () => {
           {snackbar.message}
         </Alert>
       </Snackbar>
+      <ConfirmModal
+        isOpen={!!pendingDeleteId}
+        title="Supprimer la note"
+        message="Êtes-vous sûr de vouloir supprimer cette note de terrain ?"
+        isDanger
+        onConfirm={confirmDeleteFieldNote}
+        onCancel={() => setPendingDeleteId(null)}
+      />
     </Container>
   );
 };

@@ -9,6 +9,7 @@ import {
   Calendar,
   Tag
 } from 'lucide-react';
+import { ConfirmModal } from '../ui/ConfirmModal';
 
 interface TextAnnotatorProps {
   documentId: string;
@@ -42,6 +43,7 @@ const TextAnnotator: React.FC<TextAnnotatorProps> = ({
   const [showAnnotationForm, setShowAnnotationForm] = useState(false);
   const [activeAnnotation, setActiveAnnotation] = useState<Annotation | null>(null);
   const [annotationsVisible, setAnnotationsVisible] = useState(true);
+  const [pendingDeleteId, setPendingDeleteId] = useState<string | null>(null);
   
   const contentRef = useRef<HTMLDivElement>(null);
 
@@ -96,11 +98,15 @@ const TextAnnotator: React.FC<TextAnnotatorProps> = ({
     }
   };
 
-  const handleDeleteAnnotation = async (annotationId: string) => {
-    if (window.confirm('Supprimer cette annotation ?')) {
-      await deleteAnnotation(annotationId);
-    }
-  };
+const handleDeleteAnnotation = (annotationId: string) => {
+  setPendingDeleteId(annotationId);
+};
+
+const confirmDeleteAnnotation = async () => {
+  if (!pendingDeleteId) return;
+  await deleteAnnotation(pendingDeleteId);
+  setPendingDeleteId(null);
+};
 
   const renderAnnotatedText = () => {
     if (!content || !annotationsVisible) {
@@ -424,6 +430,14 @@ const TextAnnotator: React.FC<TextAnnotatorProps> = ({
           </div>
         </div>
       )}
+<ConfirmModal
+  isOpen={!!pendingDeleteId}
+  title="Supprimer l'annotation"
+  message="Êtes-vous sûr de vouloir supprimer cette annotation ?"
+  isDanger
+  onConfirm={confirmDeleteAnnotation}
+  onCancel={() => setPendingDeleteId(null)}
+/>      
     </div>
   );
 };
