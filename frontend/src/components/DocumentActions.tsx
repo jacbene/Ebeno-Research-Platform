@@ -509,14 +509,14 @@ export const DocumentActions: React.FC<DocumentActionsProps> = ({
             >
               🏷️ Codes
             </Button>
-            <Button
-              size="sm"
-              variant="info"
-              onClick={() => callService('analyze')}
-              disabled={loading}
-            >
-              📊 Analyser
-            </Button>
+<Button
+  size="sm"
+  variant="primary"
+  onClick={() => callService('analyze')}
+  disabled={loading}
+>
+  📊 Analyser
+</Button>            
             <Button
   size="sm"
   variant="outline"
@@ -571,10 +571,12 @@ export const DocumentActions: React.FC<DocumentActionsProps> = ({
         >
           <h5 style={{ margin: '0 0 8px 0' }}>📋 Résultat :</h5>
           {serviceType && (
-            <Badge variant="info" style={{ marginBottom: '8px' }}>
-              {serviceType}
-            </Badge>
-          )}
+  <div style={{ marginBottom: '8px' }}>
+    <Badge variant="info">
+      {serviceType}
+    </Badge>
+  </div>
+)}
           
           <div className="markdown-content" style={{ marginTop: '8px' }}>
             <ReactMarkdown remarkPlugins={[remarkGfm]}>
