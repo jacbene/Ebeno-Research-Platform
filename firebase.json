@@ -15,6 +15,30 @@
         }
       },
       {
+        "source": "/pricing",
+        "destination": "/pricing/index.html"
+      },
+      {
+        "source": "/pricing/",
+        "destination": "/pricing/index.html"
+      },
+      {
+        "source": "/docs",
+        "destination": "/docs/index.html"
+      },
+      {
+        "source": "/docs/",
+        "destination": "/docs/index.html"
+      },
+      {
+        "source": "/docs/deployment",
+        "destination": "/docs/deployment/index.html"
+      },
+      {
+        "source": "/docs/deployment/",
+        "destination": "/docs/deployment/index.html"
+      },
+      {
         "source": "**",
         "destination": "/index.html"
       }
