@@ -13,4 +13,4 @@ Ce projet est une propriété intellectuelle de l'entité et de l'individu list�
 Pour toute question ou demande commerciale, veuillez utiliser les coordonnées suivantes :
 
 -   **Email :** [contact@ebenoresearch.com](mailto:contact@ebenoresearch.com)
--   **Téléphone :** +237 656454053
+-   **Téléphone :** +237 687463313
