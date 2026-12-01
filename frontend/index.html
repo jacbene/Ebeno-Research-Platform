@@ -27,6 +27,38 @@
 <body>
   <noscript>Vous devez activer JavaScript pour utiliser cette application.</noscript>
   <div id="root"></div>
+  <script>
+    (() => {
+      const pages = {
+        "/pricing": {
+          title: "Tarifs Ebeno, logiciel d’analyse qualitative et transcription IA",
+          description: "Comparez les offres Ebeno pour chercheurs, laboratoires et universités : formule gratuite, Pro, Institution et déploiement self-hosted."
+        },
+        "/docs": {
+          title: "Documentation Ebeno, guide de la plateforme d’analyse qualitative",
+          description: "Découvrez comment utiliser Ebeno pour transcrire, analyser et organiser vos données de recherche qualitative."
+        },
+        "/docs/deployment": {
+          title: "Déployer Ebeno en self-hosted pour une université ou un laboratoire",
+          description: "Guide de déploiement self-hosted d’Ebeno : souveraineté des données, conformité RGPD, architecture et prérequis techniques."
+        }
+      };
+      const path = window.location.pathname.replace(/\\/+$/, "") || "/";
+      const page = pages[path];
+      if (!page) return;
+      document.title = page.title;
+      const description = document.querySelector('meta[name="description"]');
+      if (description) description.setAttribute("content", page.description);
+      const ogTitle = document.querySelector('meta[property="og:title"]');
+      if (ogTitle) ogTitle.setAttribute("content", page.title);
+      const ogDescription = document.querySelector('meta[property="og:description"]');
+      if (ogDescription) ogDescription.setAttribute("content", page.description);
+      const canonical = document.querySelector('link[rel="canonical"]');
+      if (canonical) canonical.setAttribute("href", window.location.origin + path);
+      const ogUrl = document.querySelector('meta[property="og:url"]');
+      if (ogUrl) ogUrl.setAttribute("content", window.location.origin + path);
+    })();
+  </script>
   <script type="module" src="/src/main.tsx"></script>
 </body>
 </html>
