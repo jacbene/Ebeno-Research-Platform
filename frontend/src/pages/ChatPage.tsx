@@ -161,7 +161,7 @@ const ChatPage: React.FC = () => {
         content: data.fullContent,
         model: data.model,
         tokens: data.tokens,
-        sources: data.sources || [],
+        sources: (data.sources || []) as Source[],
         createdAt: new Date().toISOString(),
       };
       setMessages((prev) => [...prev, assistantMsg]);

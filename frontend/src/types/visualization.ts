@@ -92,3 +92,13 @@ export interface ProjectVisualizations {
   wordCloud?: WordCloudData;
   [key: string]: any;
 }
+
+export interface UserComparisonData {
+  users?: Array<{
+    userId: string;
+    name?: string;
+    count?: number;
+    [key: string]: any;
+  }>;
+  [key: string]: any;
+}

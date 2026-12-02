@@ -290,7 +290,7 @@ const [codeRefresh, setCodeRefresh] = useState(0);
 
       const msg = eventKeys[event];
       if (msg) {
-        toast.addToast({ type: msg.type, title: t(msg.key, msg.params), duration: 3000 });
+        toast.addToast({ type: msg.type, title: String(t(msg.key, msg.params)), duration: 3000 });
       }
 
       fetchProjectData();
@@ -1077,7 +1077,7 @@ const [codeRefresh, setCodeRefresh] = useState(0);
                           <div style={{ display: 'flex', alignItems: 'center', gap: '10px', flexWrap: 'wrap' }}>
                             <span style={{ fontSize: '20px' }}>🎙️</span>
                             <span style={{ fontWeight: '600', color: colors.dark }}>{trans.title}</span>
-                            <LanguageBadge language={trans.language} />
+                            <LanguageBadge language={(trans as any).language} />
                             <span style={{
                               padding: '2px 8px',
                               borderRadius: '10px',
@@ -1352,8 +1352,8 @@ const [codeRefresh, setCodeRefresh] = useState(0);
         )}
 
         {activeTab === 'documents' && (
-          <Card title={t('projectDetail.documents.title')}>
-            <FileUpload projectId={id} onUploadSuccess={fetchProjectData} />
+          <Card title={String(t('projectDetail.documents.title'))}>
+            <FileUpload projectId={id || ''} onUploadSuccess={fetchProjectData} />
 
             <div style={{ marginTop: '16px' }}>
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '12px', flexWrap: 'wrap', gap: theme.spacing.sm }}>

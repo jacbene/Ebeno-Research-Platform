@@ -31,7 +31,7 @@ const TranscriptionUploader: React.FC<TranscriptionUploaderProps> = ({
 
   const toast = useToast();
   const checkQuotaWarning = useQuotaWarning();
-  const intervalRef = useRef<NodeJS.Timeout | null>(null);
+  const intervalRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   // ✅ Générer et nettoyer l'URL de prévisualisation
   useEffect(() => {
