@@ -2,7 +2,6 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { api } from '../services/api';
 import { useToast } from '../context/ToastContext';
-import type { Segment } from '../types/coding';
 
 interface Segment {
   id: string;
@@ -112,7 +111,7 @@ export const TextCoder: React.FC<TextCoderProps> = ({
 
       const res = await api.post('/codes/segments', newSegment);
       if (res.data.success) {
-        setSegments([...segments, { ...newSegment, id: res.data.id } as Segment]);
+        setSegments([...segments, { ...newSegment, id: res.data.id } as unknown as Segment]);
         toast.addToast({ type: 'success', title: 'Segment codé !' });
         setSelection(null);
         setShowCodeInput(false);

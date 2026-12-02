@@ -10,7 +10,6 @@ import './ChatPage.css';
 import remarkGfm from 'remark-gfm';
 import { jsPDF } from 'jspdf';
 import html2canvas from 'html2canvas';
-import { useToast } from '../context/ToastContext';
 import { ConfirmModal } from '../components/ui/ConfirmModal';
 
 // ═══════════════════════════════════════════════════════════
@@ -630,7 +629,7 @@ const saveToProject = async () => {
               </div>
               <button
                 className="conv-delete"
-                onClick={(e) => handleDeleteClick(conv.id, e)}
+                onClick={(e) => handleDeleteClick(c.id, e)}
                 title="Supprimer"
               >
                 ×

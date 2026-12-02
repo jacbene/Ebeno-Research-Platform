@@ -1,11 +1,26 @@
 import React, { useState } from 'react';
 import {
   BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, Legend,
-  ResponsiveContainer, PieChart, Pie, Cell, TooltipProps
+  ResponsiveContainer, PieChart, Pie, Cell
 } from 'recharts';
-import { ValueType, NameType } from 'recharts/types/component/DefaultTooltipContent';
-import { CodeFrequencyData, Frequency, GroupedFrequency } from '../../types/visualization'; // Assuming visualization module has these named exports
+import { CodeFrequencyData, Frequency, GroupedFrequency } from '../../types/visualization';
 import { BarChart3, PieChart as PieChartIcon, Download } from 'lucide-react';
+
+// ✅ Redéfinition locale (recharts API changée entre versions)
+type TooltipPayload = {
+  name?: string;
+  value?: number;
+  color?: string;
+  dataKey?: string;
+  payload?: any;
+  [key: string]: any;
+};
+
+type TooltipProps = {
+  active?: boolean;
+  payload?: TooltipPayload[];
+  label?: string | number;
+};
 
 interface CodeFrequencyChartProps {
   data: CodeFrequencyData;
@@ -22,7 +37,7 @@ interface ChartDataItem {
   [key: string]: any; // Add index signature
 }
 
-const CustomTooltip = ({ active, payload, label }: TooltipProps<ValueType, NameType>) => {
+const CustomTooltip = ({ active, payload, label }: TooltipProps) => {
   if (active && payload && payload.length) {
     // Ensure payload[0].payload is treated as the expected ChartDataItem
     const data = payload[0].payload as ChartDataItem;
@@ -47,7 +62,7 @@ const CodeFrequencyChart: React.FC<CodeFrequencyChartProps> = ({
 
   const flatData: ChartDataItem[] = data.frequencies
     .map((f: Frequency) => ({ name: f.codeName, value: f.count, color: f.codeColor, percentage: f.percentage }))
-    .sort((a, b) => b.value - a.value)
+    .sort((a: ChartDataItem, b: ChartDataItem) => b.value - a.value)
     .slice(0, 20);
 
   const groupedChartData: ChartDataItem[] = data.groupedFrequencies.map((g: GroupedFrequency) => ({
@@ -59,7 +74,7 @@ const CodeFrequencyChart: React.FC<CodeFrequencyChartProps> = ({
   
   const pieChartData: ChartDataItem[] = data.frequencies
     .map((f: Frequency) => ({ name: f.codeName, value: f.count, color: f.codeColor, percentage: f.percentage }))
-    .sort((a, b) => b.value - a.value)
+    .sort((a: ChartDataItem, b: ChartDataItem) => b.value - a.value)
     .slice(0, 10);
 
   const renderColorfulLegendText = (value: string, entry: any) => (

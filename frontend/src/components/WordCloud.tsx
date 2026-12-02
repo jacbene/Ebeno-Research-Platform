@@ -61,7 +61,7 @@ export const WordCloudComponent: React.FC<WordCloudProps> = ({
       .padding(4)
       .rotate(() => (Math.random() > 0.85 ? 90 : 0))
       .font('Arial, sans-serif')
-      .fontSize(d => d.size)
+      .fontSize((d: any) => d.size ?? 0)
       .on('end', draw);
 
     layout.start();

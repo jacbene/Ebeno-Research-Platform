@@ -3,28 +3,11 @@ import { useAuthStore } from '../stores/authStore';
 import { useEffect } from 'react';
 
 export const useAuth = () => {
-  const {
-    user,
-    token,
-    isLoading,
-    isAuthenticated,
-    error,
-    login,
-    register,
-    logout,
-    initializeAuth,
-    clearError,
-    updateProfile,
-    isAdmin,
-    isVerified,
-    fullName,
-  } = useAuthStore();
+  const { user, token, isLoading, isAuthenticated, login, logout } = useAuthStore();
 
-  // Initialiser l'authentification au montage du composant
+  // L'hydratation est déjà gérée par zustand/persist
   useEffect(() => {
-    if (!isAuthenticated && !isLoading) {
-      initializeAuth();
-    }
+    // no-op : conservé pour compatibilité
   }, []);
 
   return {
@@ -32,14 +15,11 @@ export const useAuth = () => {
     token,
     isLoading,
     isAuthenticated,
-    error,
     login,
-    register,
     logout,
-    clearError,
-    updateProfile,
-    isAdmin: isAdmin(),
-    isVerified: isVerified(),
-    fullName: fullName(),
+    // Dérivés du user (cohérent avec AdminGuard.tsx)
+    isAdmin: user?.role?.toUpperCase() === 'ADMIN',
+    isVerified: !!user?.isVerified,
+    fullName: user?.name || '',
   };
 };

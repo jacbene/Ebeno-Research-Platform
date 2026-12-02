@@ -3,7 +3,19 @@ import {
   LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, Legend,
   ResponsiveContainer, AreaChart, Area
 } from 'recharts';
-import { TooltipProps } from 'recharts/types/component/DefaultTooltipContent';
+// ✅ Redéfinition locale (recharts API changée)
+type TooltipProps = {
+  active?: boolean;
+  payload?: Array<{
+    name?: string;
+    value?: number;
+    color?: string;
+    dataKey?: string;
+    payload?: any;
+    [key: string]: any;
+  }>;
+  label?: string | number;
+};
 import { TemporalData, TimeRange, Series } from '../../types/visualization';
 import { Calendar, Download } from 'lucide-react';
 
@@ -18,7 +30,7 @@ type ChartDataPoint = {
   [key: string]: number | string;
 };
 
-const CustomTooltip = ({ active, payload, label }: TooltipProps<number | string, string>) => {
+const CustomTooltip = ({ active, payload, label }: TooltipProps) => {
   if (active && payload && payload.length) {
     return (
       <div className="bg-white p-3 border border-gray-200 rounded-lg shadow-lg">

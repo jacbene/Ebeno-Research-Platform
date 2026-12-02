@@ -46,7 +46,7 @@ const CooccurrenceNetwork: React.FC<CooccurrenceNetworkProps> = ({ data, onExpor
       .selectAll('line')
       .data(links)
       .join('line')
-      .attr('stroke-width', d => Math.sqrt(d.value));
+      .attr('stroke-width', d => Math.sqrt(d.value ?? 1));
 
     const node = g.append('g')
       .attr('stroke', '#fff')
@@ -54,8 +54,8 @@ const CooccurrenceNetwork: React.FC<CooccurrenceNetworkProps> = ({ data, onExpor
       .selectAll('circle')
       .data(nodes)
       .join('circle')
-      .attr('r', d => 5 + d.value * 2)
-      .attr('fill', d => d.color)
+      .attr('r', d => 5 + (d.value ?? 0) * 2)
+      .attr('fill', d => d.color ?? '#3b82f6')
       .on('mouseover', function(_event) {
         d3.select(this).attr('stroke', 'black');
       })
