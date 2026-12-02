@@ -8,6 +8,10 @@ dotenv.config({ path: path.resolve(__dirname, '../../.env') });
 const isProd = process.env.NODE_ENV === 'production';
 const isTest = process.env.NODE_ENV === 'test';
 const usePg = process.env.USE_NEON === 'true' || isProd;
+const databaseUrl = process.env.DATABASE_URL || '';
+const usePgSsl =
+  process.env.DATABASE_SSL === 'true' ||
+  /[?&]sslmode=(require|verify-ca|verify-full)/i.test(databaseUrl);
 
 const migrations = {
   directory: path.join(__dirname, '../db/migrations'),
@@ -19,8 +23,8 @@ const config: Knex.Config = {
   client: usePg ? 'pg' : 'sqlite3',
   connection: usePg
     ? {
-        connectionString: process.env.DATABASE_URL,
-        ssl: { rejectUnauthorized: false },
+        connectionString: databaseUrl,
+        ssl: usePgSsl ? { rejectUnauthorized: false } : false,
       }
     : isTest
     ? { filename: ':memory:' }

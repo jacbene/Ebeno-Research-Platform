@@ -168,6 +168,17 @@ cd backend && npm test
 cd .. && npm run build:backend
 ```
 
+### Test E2E Docker
+
+Le test E2E démarre une base PostgreSQL isolée, le backend, le frontend et Chromium :
+
+```bash
+docker compose -f docker-compose.e2e.yml up --build --abort-on-container-exit --exit-code-from e2e
+docker compose -f docker-compose.e2e.yml down --volumes --remove-orphans
+```
+
+La seconde commande supprime les conteneurs et le volume de base de données propres à cette pile de test.
+
 **État actuel :**
 
 - ✅ **68 tests passent** (68 total, aucun ignoré)

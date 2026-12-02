@@ -3,6 +3,8 @@ FROM node:18-alpine
 
 WORKDIR /app
 
+RUN apk add --no-cache --virtual .build-deps python3 make g++
+
 # Copier les fichiers de dépendances
 COPY package*.json ./
 COPY tsconfig.json ./
@@ -17,7 +19,7 @@ COPY . .
 RUN npm run build
 
 # Supprimer les dépendances de dev pour alléger l'image
-RUN npm prune --production
+RUN npm prune --production && apk del .build-deps
 
 # Exposer le port
 EXPOSE 5001

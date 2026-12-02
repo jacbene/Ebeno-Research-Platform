@@ -1,0 +1,63 @@
+services:
+  db:
+    image: postgres:15-alpine
+    environment:
+      POSTGRES_DB: ebeno_e2e
+      POSTGRES_USER: ebeno
+      POSTGRES_PASSWORD: ebeno_e2e_password
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ebeno -d ebeno_e2e"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+
+  backend:
+    build: ./backend
+    environment:
+      NODE_ENV: development
+      USE_NEON: "true"
+      DATABASE_URL: postgres://ebeno:ebeno_e2e_password@db:5432/ebeno_e2e
+      DATABASE_SSL: "false"
+      PORT: 5001
+      JWT_SECRET: local-e2e-only-secret-not-for-production
+      ENCRYPTION_KEY: "0000000000000000000000000000000000000000000000000000000000000000"
+      EMAIL_HASH_PEPPER: e2e-only-email-hash-pepper-00000
+      ADMIN_TOKEN: e2e-only-admin-token-not-production
+    depends_on:
+      db:
+        condition: service_healthy
+    healthcheck:
+      test:
+        [
+          "CMD",
+          "node",
+          "-e",
+          "fetch('http://127.0.0.1:5001/api/health/ready').then((r) => process.exit(r.ok ? 0 : 1)).catch(() => process.exit(1))",
+        ]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+      start_period: 30s
+
+  frontend:
+    build:
+      context: .
+      dockerfile: frontend/Dockerfile
+      args:
+        VITE_API_URL: /api
+    depends_on:
+      backend:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "wget", "--spider", "-q", "http://127.0.0.1/"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  e2e:
+    build: ./e2e
+    depends_on:
+      frontend:
+        condition: service_healthy
+      backend:
+        condition: service_healthy
