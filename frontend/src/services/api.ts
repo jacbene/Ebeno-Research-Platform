@@ -1,8 +1,12 @@
 import axios from 'axios';
 import * as Sentry from '@sentry/react';
 
-const API_BASE_URL =
+const configuredApiUrl =
   import.meta.env.VITE_API_URL || 'https://ebeno-backend.onrender.com/api';
+const normalizedApiUrl = configuredApiUrl.replace(/\/+$/, '');
+const API_BASE_URL = normalizedApiUrl.endsWith('/api')
+  ? normalizedApiUrl
+  : `${normalizedApiUrl}/api`;
 
 export const api = axios.create({
   baseURL: API_BASE_URL,
