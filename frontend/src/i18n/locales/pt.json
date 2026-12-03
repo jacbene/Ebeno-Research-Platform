@@ -29,7 +29,7 @@
   "heroSubtitle": "Transcreva, analise e colabore nos seus dados de pesquisa num espaço seguro.",
   "ctaPrimary": "Começar grátis",
   "ctaSecondary": "Ver preços",
-  "noCreditCard": "Sem cartão de crédito • 50 mensagens IA incluídas",
+  "noCreditCard": "Sem cartão de crédito • 50 ações de IA / mês",
   "featuresTitle": "Tudo o que precisa para a sua pesquisa",
   "feature1Title": "Transcrição IA",
   "feature1Desc": "Transcreva automaticamente as suas entrevistas de áudio com precisão profissional.",
@@ -556,7 +556,7 @@
     "price": "0€",
     "period": "/mês",
     "feature1": "1 projeto",
-    "feature2": "50 mensagens IA / mês",
+    "feature2": "50 ações de IA / mês",
     "feature3": "Funções básicas",
     "cta": "Plano atual"
   },
@@ -567,7 +567,7 @@
     "period": "/mês",
     "recommended": "RECOMENDADO",
     "feature1": "Projetos ilimitados",
-    "feature2": "2000 mensagens IA / mês",
+    "feature2": "2000 ações de IA / mês",
     "feature3": "Todas as funções",
     "ctaMonthly": "Assinar mensal (12€)",
     "ctaYearly": "Pagar anualmente (120€)"
@@ -575,29 +575,29 @@
   "institution": {
     "name": "Instituição",
     "desc": "Para laboratórios e universidades",
-    "price": "49€",
+    "price": "99€",
     "period": "/mês",
-    "feature1": "5 licenças incluídas",
-    "feature2": "10.000 mensagens IA / mês",
+    "feature1": "10 usuários incluídos",
+    "feature2": "10.000 ações de IA compartilhadas / mês",
     "feature3": "Suporte prioritário",
-    "cta": "Assinar (49€)",
-    "ctaYearly": "Pagar anualmente (490€)"
+    "cta": "Falar com vendas",
+    "ctaYearly": "Solicitar orçamento"
   },
   "payg": {
     "title": "Precisa de um impulso?",
-    "desc": "Atingiu sua cota de IA ou não precisa de uma assinatura mensal? Recarregue 1.000 mensagens IA de uma vez, válidas para sempre.",
+    "desc": "Atingiu sua cota de IA ou não precisa de uma assinatura mensal? Adicione 1.000 ações de IA à cota deste mês.",
     "price": "5€",
-    "cta": "Recarregar 1000 mensagens"
+    "cta": "Adicionar 1.000 ações de IA"
   },
   "subscription": {
     "activeTitle": "Assinatura PRO Ativa",
-    "activeDesc": "Sua assinatura está ativa. Você usou {{used}} / {{limit}} mensagens IA este mês. Próxima cobrança em {{date}}.",
+    "activeDesc": "Sua assinatura está ativa. Você usou {{used}} / {{limit}} ações de IA este mês. Próxima cobrança em {{date}}.",
     "upgradeTitle": "Passe para Pro 🚀",
-    "upgradeDesc": "Desbloqueie projetos ilimitados e 2000 mensagens IA por mês.",
+    "upgradeDesc": "Desbloqueie projetos ilimitados e 2.000 ações de IA por mês.",
     "upgradeCta": "Assinar por 12€/mês",
     "quotaTitle": "Atenção, cota IA quase atingida ⚠️",
-    "quotaDesc": "Você usou {{used}} / {{limit}} mensagens este mês.",
-    "quotaCta": "Recarregar 1000 mensagens (5€)",
+    "quotaDesc": "Você usou {{used}} / {{limit}} ações de IA este mês.",
+    "quotaCta": "Adicionar 1.000 ações de IA (5€)",
     "expireTitle": "Sua assinatura está expirando ⏳",
     "expireDesc": "Seu plano {{plan}} termina em {{date}}.",
     "expireCta": "Renovar agora"
@@ -629,7 +629,7 @@
   "paddleId": "ID Paddle",
   "noSubs": "Nenhuma subscrição ativa no momento.",
   "usagePage": "Uso de IA",
-  "messagesUsed": "Mensagens IA este mês",
+  "messagesUsed": "Ações de IA este mês",
   "limit": "Limite",
   "moderationPage": "Moderação e Registo de Auditoria",
   "dateTime": "Data / Hora",

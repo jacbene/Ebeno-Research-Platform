@@ -12,7 +12,7 @@ Ebeno Research est une plateforme CAQDAS (Computer-Assisted Qualitative Data Ana
 - 🦙 **IA locale** via Ollama : analyse thématique, résumés, traductions, chat — tout est traité sur votre serveur
 - 🔐 **Aucune donnée de recherche envoyée à des tiers** (sauf fallback cloud explicitement activé)
 - 🐳 **Déploiement Docker avec Compose**
-- 💰 **Aucun coût récurrent** (pas d'abonnement IA)
+- 💰 **Pas de facturation IA cloud par requête** avec les modèles locaux ; licence institutionnelle annuelle à partir de 1 500 € / an, sur devis
 - 🌍 **Interface multilingue** : FR, EN, ES, PT, AR
 - 📊 **CAQDAS complet** : codage, analyse thématique, co-occurrence, mémos, nuages de mots
 - 🤝 **Collaboration temps réel** (Socket.IO)
@@ -27,6 +27,8 @@ cp backend/.env.example backend/.env
 # Configurer les secrets, PostgreSQL, MinIO, SMTP et les fournisseurs IA
 docker compose up -d
 ```
+
+L'utilisation institutionnelle nécessite une autorisation/licence écrite : le dépôt est propriétaire et sa licence interdit la redistribution ou l'utilisation sans accord écrit préalable. Demandez un devis pour confirmer le prix et les conditions applicables avant le déploiement.
 
 ## Accès par défaut
 

@@ -16,7 +16,7 @@ L'objectif de ce chantier est de proposer une version **entièrement autonome** 
 - Base de données : PostgreSQL local.
 - IA : Ollama (modèles Llama 3.1 / Mistral) + Whisper.cpp pour l'audio.
 - Les fournisseurs cloud restent optionnels pour les fonctions dont aucun équivalent local n'est configuré.
-**Argument commercial :** "Vos données ne quittent jamais votre université." (Facturation de la licence d'usage).
+**Argument commercial :** "Vos données ne quittent jamais votre université." La page Tarifs affiche une licence institutionnelle annuelle à partir de 1 500 € / an, sur devis. La licence écrite et le contrat doivent préciser les droits d'utilisation et les prestations incluses.
 
 ### Niveau 2 — Mode Hybride "Confidentialité" (Desktop App)
 **Cible :** Clients plan "Pro" sensibles.

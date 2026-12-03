@@ -15,7 +15,7 @@ En choisissant le déploiement **Self-Hosted (sur vos serveurs)**, votre institu
 
 - 🔒 **Souveraineté totale des données** : aucune donnée de recherche (textes, audios, transcriptions) ne quitte votre infrastructure. Idéal pour les projets sensibles (santé, sciences politiques, données personnelles).
 - 📜 **Conformité RGPD native** : plus de transferts hors UE vers des clouds américains (OpenAI, Deepgram, Cloudinary, Sentry).
-- 💰 **Coût maîtrisé** : pas d'abonnement par utilisateur ou par requête IA. Vous ne payez que l'infrastructure physique (serveur) et la maintenance.
+- 💰 **Coût prévisible** : licence institutionnelle annuelle à partir de 1 500 € / an, sur devis, en plus de l'infrastructure et de son exploitation. Les modèles IA locaux évitent une facturation cloud par requête, mais nécessitent des ressources serveur et de l'électricité.
 - 🧠 **IA 100% Locale** : transcriptions audio (Whisper), analyse de texte (Ollama), sans appel à des API externes.
 
 ---
@@ -69,26 +69,30 @@ L'infrastructure auto-hébergée repose sur **14 services déclarés dans Docker
 
 ## 4. Estimation des Coûts (TCO)
 
-Le modèle self-hosted transforme un coût récurrent (SaaS) en un investissement maîtrisé.
+Le déploiement self-hosted comporte une redevance logicielle annuelle ainsi que les coûts d'infrastructure et d'exploitation. Les montants ci-dessous sont des estimations budgétaires, pas des offres commerciales. La page Tarifs affiche une licence self-hosted forfaitaire **à partir de 1 500 € / an** et invite à demander un devis ; le prix applicable doit donc être confirmé par une offre écrite.
 
 ### 4.1. Coût d'acquisition (Matériel)
-- **Serveur physique** (16 cœurs, 32 Go RAM, 2 To SSD) : ~2 500 € à 4 000 €.
-- **Hébergement VPS** (équivalent) : ~50 € à 100 € / mois.
-- *(Optionnel)* **GPU NVIDIA** pour l'IA : +1 500 € à 2 500 €.
+- **Licence logicielle institutionnelle** : à partir de **1 500 € / an**, sur devis. À ce tarif minimal affiché, prévoir au moins 4 500 € sur trois ans, sous réserve de renouvellement au même prix.
+- **Serveur physique** (16 cœurs, 32 Go RAM, 2 To SSD) : estimation indicative de 2 500 € à 4 000 € à confirmer par devis fournisseur.
+- **Hébergement VPS** (ressources équivalentes) : estimation indicative de 50 € à 100 € / mois, soit 1 800 € à 3 600 € sur trois ans.
+- *(Optionnel)* **GPU NVIDIA** pour l'IA : estimation indicative de 1 500 € à 2 500 €, hors consommation électrique et maintenance.
 
-### 4.2. Coût de maintenance annuel (Estimation)
-- **Maintenance serveur & mises à jour** : ~1 à 2 jours-homme / an (interne).
-- **Sauvegardes** : coût du stockage secondaire (NAS, disque externe).
-- **Certificat SSL** : 0 € (Let's Encrypt).
+### 4.2. Maintenance et services
+
+Le dépôt et la page Tarifs ne précisent pas si la licence comprend l'installation, la maintenance corrective, les mises à jour, l'assistance, la formation ou un engagement de disponibilité (SLA). Ils ne publient pas non plus de tarif de renouvellement, de durée minimale, de limites d'utilisateurs/instances, ni de conditions de résiliation ou de remboursement propres à l'offre self-hosted. **Ne pas présumer que ces services sont inclus** : faire préciser leur périmètre et leur prix dans le devis et le contrat de licence.
+
+L'établissement doit également budgéter son administration système, les mises à jour OS/Docker, le suivi des journaux, les tests de restauration et le stockage de sauvegarde. Ces charges internes dépendent de l'organisation ; aucune estimation en jours-homme n'est confirmée par le fournisseur. Un certificat Let's Encrypt peut être gratuit, mais son renouvellement et l'exploitation du reverse proxy nécessitent du temps d'administration.
 
 ### 4.3. Comparaison avec le SaaS (Modèle économique)
 | Poste de coût | SaaS (Cloud) | Self-Hosted (Interne) |
 | :--- | :--- | :--- |
-| Abonnement | 10€ - 30€ / utilisateur / mois | 0 € |
-| Requêtes IA | Facturées au token / minute | 0 € (limité par CPU/RAM) |
-| Stockage | Facturé au Go | Inclus (disque serveur) |
-| Souveraineté RGPD | ❌ Transferts hors UE | ✅ 100% Interne |
-| **Coût sur 3 ans (50 utilisateurs)** | **~36 000 €** | **~3 000 € (serveur unique)** |
+| Licence | Selon l'offre SaaS choisie | À partir de 1 500 € / an, sur devis |
+| Infrastructure | Généralement comprise dans l'abonnement | À la charge de l'établissement (serveur ou VPS) |
+| IA | Selon les quotas et options du forfait | Pas de facturation par requête pour les modèles locaux ; coût d'infrastructure/électricité à prévoir |
+| Maintenance et support | Selon l'offre SaaS | Périmètre et prix à confirmer dans le devis/contrat |
+| **TCO sur 3 ans** | Dépend de l'offre, des sièges et de l'usage | Licence + infrastructure + exploitation + sauvegardes ; le coût final n'est pas déterminable sans devis |
+
+L'ancienne comparaison chiffrée « 36 000 € contre 3 000 € » est retirée : elle ne tenait pas compte de la licence annuelle self-hosted affichée et ne constitue pas un devis comparatif vérifiable.
 
 ---
 

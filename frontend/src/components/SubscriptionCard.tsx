@@ -66,7 +66,7 @@ export const SubscriptionCard: React.FC<SubscriptionCardProps> = ({ aiQuota }) =
           🏢 Organisation : {aiQuota.organization.name}
         </h2>
         <p className="text-blue-800 dark:text-blue-200 mb-4">
-          Quota IA partagé : <strong>{aiQuota.organization.used} / {aiQuota.organization.limit}</strong> messages utilisés ce mois-ci.
+          Quota IA partagé : <strong>{aiQuota.organization.used} / {aiQuota.organization.limit}</strong> actions utilisées ce mois-ci.
         </p>
         <div className="w-full bg-blue-200 rounded-full h-2 mb-4 dark:bg-gray-600">
           <div className="bg-blue-600 h-2 rounded-full" style={{ width: `${percent}%` }}></div>

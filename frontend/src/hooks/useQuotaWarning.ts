@@ -37,7 +37,7 @@ export const useQuotaWarning = () => {
       toast.addToast({
         type: 'error',
         title: 'Quota IA épuisé 🚫',
-        message: `Vous avez utilisé vos ${quota.limit} messages. Rendez-vous sur /pricing pour recharger.`,
+        message: `Vous avez utilisé vos ${quota.limit} actions IA. Rendez-vous sur /pricing pour recharger.`,
         duration: 6000,
       });
     } else if (threshold === 95) {

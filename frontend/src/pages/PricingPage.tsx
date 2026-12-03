@@ -46,8 +46,8 @@ export default function PricingPage() {
             </div>
             <ul className="mt-8 space-y-4 flex-1 text-gray-600 dark:text-gray-300">
               <li className="flex items-center">✅ 1 projet actif</li>
-              <li className="flex items-center">✅ 50 messages IA offerts</li>
-              <li className="flex items-center">✅ 1h de transcription audio</li>
+              <li className="flex items-center">✅ 50 actions IA / mois</li>
+              <li className="flex items-center">✅ 1 h de transcription annoncée*</li>
             </ul>
             <div className="mt-8">
               <button disabled className="w-full bg-gray-100 dark:bg-gray-700 text-gray-500 dark:text-gray-400 font-bold py-3 px-6 rounded-lg cursor-not-allowed">
@@ -72,7 +72,8 @@ export default function PricingPage() {
             </div>
             <ul className="mt-8 space-y-4 flex-1 text-gray-600 dark:text-gray-300">
               <li className="flex items-center font-medium">⭐ Projets illimités</li>
-              <li className="flex items-center font-medium">⭐ 10h de transcription / mois</li>
+              <li className="flex items-center font-medium">⭐ 10 h de transcription / mois annoncées*</li>
+              <li className="flex items-center">✅ 2 000 actions IA / mois</li>
               <li className="flex items-center">✅ IA avancée (Ollama/DeepSeek)</li>
               <li className="flex items-center">✅ Export PDF & Word</li>
             </ul>
@@ -120,6 +121,7 @@ export default function PricingPage() {
             <ul className="mt-8 space-y-4 flex-1 text-gray-600 dark:text-gray-300">
               <li className="flex items-center">✅ 10 utilisateurs inclus</li>
               <li className="flex items-center">✅ + 8 € / utilisateur suppl.</li>
+              <li className="flex items-center">✅ 10 000 actions IA / mois partagées</li>
               <li className="flex items-center">✅ Facturation centralisée</li>
               <li className="flex items-center">✅ Support prioritaire</li>
             </ul>
@@ -150,6 +152,19 @@ export default function PricingPage() {
           </p>
         </div>
 
+        <section className="mt-8 p-6 bg-amber-50 dark:bg-amber-900/20 rounded-xl border border-amber-200 dark:border-amber-800 text-sm text-amber-950 dark:text-amber-100">
+          <h3 className="text-lg font-bold mb-2">Limites et engagements institutionnels</h3>
+          <p>
+            Les quotas IA sont mensuels ; ils ne sont pas équivalents à des messages de chat. Les heures de transcription marquées * sont affichées comme allocations commerciales, mais le backend examiné ne documente pas de compteur mensuel de durée. Le stockage par compte n'est pas plafonné dans la grille publiée.
+          </p>
+          <p className="mt-2">
+            Le support Institution est prioritaire, sans délai de réponse public. SSO/SCIM, SLA, régions d'hébergement et conditions de conservation doivent être confirmés au devis ; ils ne sont pas garantis par la seule page tarifaire.
+          </p>
+          <a href="/docs/CLOUD_SERVICE_INFORMATION.md" className="inline-block mt-3 underline font-semibold">
+            Consulter les informations détaillées sur Ebeno Cloud
+          </a>
+        </section>
+
         {/* SELF-HOSTED (Souveraineté) */}
         <div className="mt-8 bg-gradient-to-r from-blue-900 to-indigo-900 rounded-2xl shadow-md p-8 flex flex-col md:flex-row items-center justify-between gap-6 text-white">
           <div className="flex-1">
@@ -158,7 +173,7 @@ export default function PricingPage() {
               <h3 className="text-xl font-bold">Déploiement Self-Hosted (Souveraineté)</h3>
             </div>
             <p className="text-blue-100 text-sm md:text-base">
-              Pour les Universités et Institutions exigeant une conformité RGPD stricte (aucune donnée ne quitte vos serveurs). Licence annuelle forfaitaire (à partir de 1 500 € / an), hébergée sur votre propre infrastructure Docker.
+              Pour les institutions qui souhaitent héberger Ebeno sur leur propre infrastructure Docker. La localisation effective des données dépend de la configuration de l'IA, du stockage, de l'email et de la supervision. Licence annuelle à partir de 1 500 € / an, sur devis ; la conformité dépend de votre configuration et des contrats applicables.
             </p>
           </div>
           <div className="flex flex-col items-center gap-3 w-full md:w-auto">

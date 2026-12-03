@@ -37,7 +37,7 @@ export default function RefundPolicy() {
           <section>
             <h2 className="text-xl font-bold text-gray-900 dark:text-white mb-2">2. Achats uniques (Crédits PAYG)</h2>
             <p>
-              Les achats de crédits de messages IA (Pay-As-You-Go) sont définitifs et non remboursables, car ils sont consommés immédiatement lors de leur utilisation.
+              Les achats de crédits d'actions IA (Pay-As-You-Go) sont définitifs et non remboursables, car ils sont consommés lors de leur utilisation.
             </p>
           </section>
 

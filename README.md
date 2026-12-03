@@ -6,7 +6,7 @@
 
 [![Tests](https://img.shields.io/badge/tests-68%20passed-brightgreen)]()
 [![TypeScript](https://img.shields.io/badge/TypeScript-5.x-blue)]()
-[![Souveraineté](https://img.shields.io/badge/souverainet%C3%A9-100%25-success)]()
+[![Déploiement](https://img.shields.io/badge/d%C3%A9ploiement-self--hosted-success)]()
 [![License](https://img.shields.io/badge/license-Proprietary-red)]()
 [![Docker](https://img.shields.io/badge/docker-compose%2014%20services-2496ED)]()
 [![Version](https://img.shields.io/badge/version-2.5.0-blue)]()
@@ -17,9 +17,9 @@
 
 ---
 
-## 🌍 Souveraineté 100% — Pourquoi Ebeno ?
+## 🌍 Déploiement maîtrisé — Pourquoi Ebeno ?
 
-Ebeno a été conçu dès le départ pour les institutions qui ne peuvent pas envoyer leurs données de recherche chez un cloud tiers (RGPD strict, données médicales, données sensibles).
+Ebeno peut être déployé sur l'infrastructure d'une institution qui ne souhaite pas confier ses données de recherche à un SaaS tiers. Le mode Cloud utilise des fournisseurs externes ; consultez la [fiche d'information Ebeno Cloud](./frontend/public/docs/CLOUD_SERVICE_INFORMATION.md) avant d'y traiter des données sensibles.
 
 **Toutes les briques critiques sont auto-hébergeables** :
 
@@ -31,7 +31,7 @@ Ebeno a été conçu dès le départ pour les institutions qui ne peuvent pas en
 | 📧 **Emails** | SMTP | Brevo (API) | **Mailpit / Mailu** (local) |
 | 🚨 **Monitoring** | Sentry SDK | Sentry.io | **GlitchTip** (local) |
 
-> 🔒 **Résultat** : en mode self-hosted, **aucune donnée de recherche ne quitte vos serveurs**. Idéal pour les universités, laboratoires CNRS, et projets financés par l'ANR/ERC.
+> 🔒 En mode self-hosted, les composants peuvent fonctionner localement. Le maintien des données dans votre infrastructure dépend de la configuration effective des fournisseurs IA, email, stockage, supervision et sauvegarde ; vérifiez qu'aucune intégration externe n'est activée si le besoin est une isolation complète.
 
 ---
 
@@ -208,7 +208,7 @@ La seconde commande supprime les conteneurs et le volume de base de données pro
 
 ## 📄 Licence
 
-**Propriétaire** — Tous droits réservés. Ce logiciel n'est pas open-source. Contactez-nous pour les modalités de licence institutionnelle.
+**Propriétaire** — Tous droits réservés. Ce logiciel n'est pas open-source. La page Tarifs affiche une licence self-hosted à partir de 1 500 € / an, sur devis. Une autorisation/licence écrite est requise avant toute utilisation institutionnelle ; contactez-nous pour confirmer les conditions contractuelles et de maintenance.
 
 ---
 

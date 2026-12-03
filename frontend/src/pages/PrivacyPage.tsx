@@ -27,7 +27,7 @@ const PrivacyPage: React.FC = () => {
             <ul className="list-disc pl-5 mt-2 space-y-1">
               <li>Données d'identification (email, nom, avatar)</li>
               <li>Données de vos projets de recherche (documents, transcriptions, memos)</li>
-              <li>Données de facturation (gérées par Paddle, jamais stockées chez nous)</li>
+              <li>Données de facturation traitées par le prestataire de paiement utilisé pour votre commande</li>
               <li>Logs techniques (adresse IP, actions d'audit) pour la sécurité</li>
             </ul>
           </section>
@@ -35,9 +35,7 @@ const PrivacyPage: React.FC = () => {
           <section>
             <h2 className="text-xl font-bold text-gray-900 dark:text-white mb-2">3. Finalité du traitement</h2>
             <p>
-              Vos données sont utilisées pour fournir le service Ebeno, améliorer la 
-              plateforme, assurer la sécurité et respecter nos obligations légales. 
-              Nous ne vendons jamais vos données à des tiers.
+              Vos données sont utilisées pour fournir le service Ebeno, assurer la sécurité et respecter nos obligations légales. Certains traitements demandés par l'utilisateur font appel à des prestataires externes. Nous ne vendons pas les données des utilisateurs.
             </p>
           </section>
 
@@ -66,19 +64,15 @@ const PrivacyPage: React.FC = () => {
             </p>
           </section>
 
-<section>
-  <h2 className="text-xl font-bold text-gray-900 dark:text-white mb-2">6. Sous-traitants (Sous-processors)</h2>
-  <p>Pour fournir notre service, nous partageons certaines données avec des prestataires de confiance :</p>
-  <ul className="list-disc pl-5 mt-2 space-y-1">
-    <li><strong className="text-gray-900 dark:text-white">Neon (PostgreSQL) :</strong> Hébergement sécurisé de la base de données.</li>
-    <li><strong className="text-gray-900 dark:text-white">Cloudinary :</strong> Stockage de vos avatars, audios et documents.</li>
-    <li><strong className="text-gray-900 dark:text-white">Deepgram / OpenAI (Whisper) :</strong> Traitement temporaire de l'audio pour la transcription.</li>
-    <li><strong className="text-gray-900 dark:text-white">DeepSeek / OpenAI :</strong> Analyse et génération de texte (aucune donnée n'est utilisée pour entraîner leurs modèles publics).</li>
-    <li><strong className="text-gray-900 dark:text-white">Brevo :</strong> Envoi d'emails transactionnels.</li>
-    <li><strong className="text-gray-900 dark:text-white">Render :</strong> Hébergement de notre infrastructure serveur.</li>
-<li><strong className="text-gray-900 dark:text-white">Render (Hébergement) et ses sous-traitants ultérieurs :</strong> Anthropic (IA), Grafana Labs (Monitoring), Temporal (Workflows), TypeSafe AI (IA).</li>
-  </ul>
-</section>
+          <section>
+            <h2 className="text-xl font-bold text-gray-900 dark:text-white mb-2">6. Prestataires et traitements externes</h2>
+            <p>
+              Selon la fonctionnalité et la configuration active, le service peut faire appel à des prestataires d'hébergement, de stockage, d'IA, de transcription, d'email et de paiement. Les données nécessaires à la fonctionnalité utilisée peuvent leur être transmises. La liste des composants et les limites des informations actuellement vérifiées figurent dans notre <a href="/docs/CLOUD_SERVICE_INFORMATION.md" className="text-blue-600 dark:text-blue-400 hover:underline">fiche d'information Ebeno Cloud</a>.
+            </p>
+            <p className="mt-2">
+              Les régions de traitement, durées de conservation et sous-traitants ultérieurs doivent être confirmés pour l'environnement et le contrat concernés. Contactez-nous avant d'importer des données sensibles si ces éléments sont requis par votre institution.
+            </p>
+          </section>
 
 <section>
   <h2 className="text-xl font-bold text-gray-900 dark:text-white mb-2">7. Cookies</h2>

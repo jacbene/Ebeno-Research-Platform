@@ -9,6 +9,10 @@ Format basé sur [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/).
 
 ## [Unreleased]
 
+### Modifié
+- Clarification des conditions financières self-hosted : licence annuelle affichée à partir de 1 500 € / an, sur devis ; infrastructure et maintenance budgétées séparément.
+- Retrait du TCO comparatif non vérifiable et signalement des conditions de licence, support et maintenance à confirmer au contrat.
+
 ### Prévu
 - Fix clés Deepgram / OpenAI
 - Audit sécurité complet

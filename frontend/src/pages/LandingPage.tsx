@@ -14,8 +14,8 @@ export default function LandingPage() {
   const features = [
     {
       icon: '🎙️',
-      title: t('landing.feature1Title', 'Transcription Audio Souveraine'),
-      desc: t('landing.feature1Desc', 'Uploadez vos entretiens. L\'IA transcrit avec précision via Whisper (Local ou Cloud) et détecte la langue automatiquement.'),
+      title: t('landing.feature1Title', 'Transcription audio assistée'),
+      desc: t('landing.feature1Desc', 'Transcrivez vos entretiens avec un moteur local ou un fournisseur cloud selon votre configuration.'),
       color: 'bg-blue-100 text-blue-600 dark:bg-blue-900/30 dark:text-blue-300',
     },
     {
@@ -57,7 +57,7 @@ export default function LandingPage() {
     {
       icon: '🛡️',
       title: t('landing.feature8Title', 'Sécurité & RGPD'),
-      desc: t('landing.feature8Desc', 'Données chiffrées, 2FA, et conformité RGPD. En mode self-hosted, aucune donnée ne quitte vos serveurs.'),
+      desc: t('landing.feature8Desc', 'Authentification à deux facteurs et contrôles applicatifs. Le déploiement self-hosted peut utiliser des services locaux ; vérifiez la configuration des intégrations externes et vos obligations de conformité.'),
       color: 'bg-gray-100 text-gray-800 dark:bg-gray-700 dark:text-gray-300',
     },
   ];
@@ -102,7 +102,7 @@ export default function LandingPage() {
             ✨ {t('landing.badge', 'Nouveau : Analyse augmentée par IA locale')}
           </div>
           <h1 className="text-4xl sm:text-6xl font-extrabold text-gray-900 dark:text-white mb-6 leading-tight">
-            {t('landing.heroTitle', "La recherche qualitative, simple et souveraine")}
+            {t('landing.heroTitle', 'La recherche qualitative, simple et maîtrisée')}
           </h1>
           <p className="text-xl text-gray-600 dark:text-gray-300 mb-10 max-w-2xl mx-auto">
             {t('landing.heroSubtitle', 'Transcrivez, analysez et collaborez. Que vous soyez étudiant ou laboratoire, Ebeno s\'adapte à vos besoins.')}
@@ -122,7 +122,7 @@ export default function LandingPage() {
             </a>
           </div>
           <p className="text-sm text-gray-500 dark:text-gray-400 mt-4">
-            {t('landing.noCreditCard', 'Sans carte bancaire • 50 messages IA offerts • Prêt pour le mobile money')}
+            {t('landing.noCreditCard', 'Sans carte bancaire • 50 actions IA / mois • Prêt pour le mobile money')}
           </p>
         </div>
       </section>
