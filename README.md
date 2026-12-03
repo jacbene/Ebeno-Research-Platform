@@ -194,6 +194,7 @@ La seconde commande supprime les conteneurs et le volume de base de données pro
 | :--- | :--- | :--- |
 | [INSTALL_SELF_HOSTED.md](./INSTALL_SELF_HOSTED.md) | DSI / DevOps | Guide technique complet (15 sections) |
 | [GUIDE_DEPLOIEMENT_UNIVERSITE.md](./GUIDE_DEPLOIEMENT_UNIVERSITE.md) | Décideurs / VP Recherche | Business case + plan 4 semaines |
+| [docs/AMELIORATIONS_PRODUIT.md](./docs/AMELIORATIONS_PRODUIT.md) | Produit / utilisateurs | Priorités pour une expérience simple, accessible et multi-appareil |
 | [RAPPORT_DE_REPRISE_v2.5.0.md](./RAPPORT_DE_REPRISE_v2.5.0.md) | Équipe dev | Rapport de session |
 
 ---
