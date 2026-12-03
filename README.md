@@ -8,7 +8,8 @@
 [![TypeScript](https://img.shields.io/badge/TypeScript-5.x-blue)]()
 [![Souveraineté](https://img.shields.io/badge/souverainet%C3%A9-100%25-success)]()
 [![License](https://img.shields.io/badge/license-Proprietary-red)]()
-[![Docker](https://img.shields.io/badge/docker-compose%2011%20services-2496ED)]()
+[![Docker](https://img.shields.io/badge/docker-compose%2014%20services-2496ED)]()
+[![Version](https://img.shields.io/badge/version-2.5.0-blue)]()
 
 [Documentation technique](./INSTALL_SELF_HOSTED.md) · [Guide université](./GUIDE_DEPLOIEMENT_UNIVERSITE.md) · [Signaler un bug](https://github.com/jacbene/Ebeno-Research-Platform/issues)
 [![Site Vitrine](https://img.shields.io/badge/Site_Vitrine-Live-success)](https://showcase.ebenoresearch.com/)
@@ -88,7 +89,7 @@ Ebeno a été conçu dès le départ pour les institutions qui ne peuvent pas en
 ### Mode SaaS (Cloud) — Production actuelle
 
 ```text
-Frontend (React 18)  ──▶  Backend (Node 24)  ──▶  PostgreSQL (Neon)
+Frontend (React 18)  ──▶  Backend (Node.js)  ──▶  PostgreSQL (Neon)
                               │
               ┌───────────────┼───────────────┐
               ▼               ▼               ▼
@@ -96,7 +97,7 @@ Frontend (React 18)  ──▶  Backend (Node 24)  ──▶  PostgreSQL (Neon)
         (stockage)          (IA)          (email)
 ```
 
-### Mode Self-Hosted (Souverain) — 11 services Docker
+### Mode Self-Hosted (Souverain) — 14 services Docker
 
 ```text
                   Reverse Proxy (Nginx/Traefik + Let's Encrypt)
@@ -149,14 +150,14 @@ cd frontend && npm install && npm run dev
 | Couche | Technologies |
 | :--- | :--- |
 | **Frontend** | React 18, Vite, TypeScript, TailwindCSS, PWA (Workbox) |
-| **Backend** | Node.js 24, Express, Knex, Socket.IO |
+| **Backend** | Node.js 18 Alpine, Express, Knex, Socket.IO |
 | **Base de données** | PostgreSQL 15+ (Neon en SaaS, ou local) |
 | **IA Texte** | Ollama (llama3.1), DeepSeek, OpenAI |
 | **IA Audio** | Whisper Local (faster-whisper), Deepgram, OpenAI |
 | **Stockage** | MinIO (self-hosted) ou Cloudinary (SaaS) |
 | **Emails** | SMTP Local (Mailpit/Mailu) ou Brevo |
 | **Monitoring** | GlitchTip (self-hosted) ou Sentry |
-| **Tests** | Jest (unit + integration), pg-mem |
+| **Tests** | Jest (unit + integration), pg-mem, Playwright |
 | **CI/CD** | Render (SaaS), GitHub Actions |
 
 ---
@@ -181,10 +182,9 @@ La seconde commande supprime les conteneurs et le volume de base de données pro
 
 **État actuel :**
 
-- ✅ **68 tests passent** (68 total, aucun ignoré)
-- ✅ **12 suites vertes** sur 12
+- ✅ **Smoke E2E Docker validé** : 6/6 tests Playwright
 - ✅ **Build backend TypeScript** réussi
-- ℹ️ **Smoke test API** : 11 contrôles configurés ; dernier résultat documenté 11/11, non revalidé ici
+- ℹ️ Les compteurs unitaires/intégration doivent être recalculés à chaque exécution
 
 ---
 

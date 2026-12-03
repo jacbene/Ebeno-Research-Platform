@@ -16,6 +16,24 @@ Format basé sur [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/).
 
 ---
 
+## [2.5.0] — 2026-12-03
+
+### Ajouté
+- Suite E2E Docker étendue à six parcours Playwright :
+  - santé PostgreSQL via Nginx ;
+  - protection des routes API ;
+  - routes publiques d'authentification ;
+  - inscription, connexion et profil JWT ;
+  - cycle complet de création, modification, lecture et suppression d'un projet.
+- Documentation actualisée pour le déploiement self-hosted.
+
+### Corrigé
+- Ports et URLs obsolètes dans les guides Docker.
+- Architecture documentaire alignée sur les services déclarés dans `docker-compose.yml`.
+- Valeurs `APP_VERSION` harmonisées à `2.5.0`.
+
+---
+
 ## [1.1.0] — 2026-09-17
 
 ### Ajouté

@@ -1,8 +1,8 @@
 # Rapport du test E2E Docker
 
-**Date d'exécution :** 2 décembre 2026
+**Date d'exécution :** 3 décembre 2026
 
-**Résultat global :** réussi — 2 tests sur 2
+**Résultat global :** réussi — 6 tests sur 6
 
 **Périmètre :** démarrage des images Docker et vérification du parcours frontend → Nginx → API backend → PostgreSQL.
 
@@ -10,7 +10,7 @@
 
 La pile de test isolée a été construite et démarrée avec Docker Compose. Chromium a chargé la page de connexion, puis une requête effectuée depuis cette page a atteint l'endpoint de disponibilité de l'API via le reverse proxy Nginx. L'API a répondu avec un état prêt et a confirmé sa connexion à PostgreSQL.
 
-La suite Playwright a terminé en **3,7 secondes**. Les conteneurs et la base de données temporaire ont ensuite été supprimés.
+La suite Playwright a terminé en **20,3 secondes**. Les conteneurs et la base de données temporaire ont ensuite été supprimés.
 
 ## Environnement
 
@@ -33,10 +33,14 @@ Les tests sont définis dans [application.spec.ts](./e2e/tests/application.spec.
 
 | Test | Vérifications | Résultat |
 |---|---|---|
-| `serves the login page from the frontend container` | Chargement de `/login` dans Chromium ; présence des champs email et mot de passe, ainsi que du bouton de soumission. Les ressources CSS et JavaScript ont aussi répondu HTTP 200. | Réussi — 635 ms |
-| `proxies API readiness through the frontend to PostgreSQL` | Depuis la page frontend, appel à `/api/health/ready` ; vérification du statut HTTP 200, de `ready: true` et de `checks.db.ok: true`. Nginx a transmis la requête au backend. | Réussi — 188 ms |
+| `serves the login page from the frontend container` | Chargement de `/login` dans Chromium ; présence des champs email et mot de passe, ainsi que du bouton de soumission. | Réussi |
+| `proxies API readiness through the frontend to PostgreSQL` | Depuis la page frontend, appel à `/api/health/ready` ; vérification du statut HTTP 200, de `ready: true` et de `checks.db.ok: true`. | Réussi |
+| `requires authentication for protected API routes` | Vérifie que `/api/auth/me` et `/api/projects` retournent `401` sans JWT. | Ajouté |
+| `serves the public authentication routes through the SPA` | Vérifie le fallback SPA Nginx pour `/login`, `/register` et `/forgot-password`. | Ajouté |
+| `registers, logs in and accesses the protected profile` | Vérifie l’inscription, l’échec avec mauvais mot de passe, la connexion, le JWT et `/api/auth/me`. | Ajouté |
+| `creates, updates, reads and deletes a project` | Vérifie le cycle CRUD complet d’un projet avec authentification JWT, puis confirme sa suppression. | Ajouté |
 
-**Bilan Playwright :** `2 passed (3.7s)`.
+**Bilan Playwright :** `6 passed (20.3s)`.
 
 Le backend a également démarré sur la base vierge et appliqué ses migrations avant de devenir sain. Les contrôles de santé Docker ont confirmé le démarrage de PostgreSQL, du backend et du frontend avant l'exécution des tests.
 
@@ -63,8 +67,8 @@ Les vérifications ont révélé plusieurs problèmes bloquant un build ou un d�
 
 Ce résultat valide un smoke E2E de l'interface et de la liaison API/base de données. Il ne valide pas :
 
-- l'inscription, la connexion avec un compte réel ou la vérification d'adresse email ;
-- les parcours de projets, fichiers, transcription, IA ou collaboration ;
+- la vérification d’adresse email via un lien reçu ;
+- les parcours de fichiers, transcription, IA ou collaboration ;
 - MinIO, Ollama, Whisper, Mailpit, GlitchTip ou les services de paiement ;
 - le démarrage complet de la pile de production définie par `docker-compose.yml`.
 

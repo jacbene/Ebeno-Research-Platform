@@ -443,7 +443,7 @@ nano RAPPORT_DE_REPRISE_v2.5.0.md
 | Emails | SMTP local (Mailpit/Mailu) | v2.5.3 | ✅ |
 | Monitoring | GlitchTip | v2.5.4 | ✅ |
 
-**Architecture finale self-hosted** : 11 services Docker (db, ollama, ollama-init, minio, minio-init, whisper, whisper-init, mailpit, glitchtip-web, glitchtip-worker, glitchtip-db, glitchtip-redis, backend, frontend).
+**Architecture finale self-hosted** : 14 services déclarés dans Docker Compose (db, ollama, ollama-init, minio, minio-init, whisper, whisper-init, mailpit, glitchtip-db, glitchtip-redis, glitchtip-web, glitchtip-worker, backend, frontend).
 
 ### 🧪 Validation
 - ✅ `npx tsc --noEmit` : clean
@@ -543,7 +543,8 @@ Un audit externe a réévalué les correctifs. **Résultat : 5/5 constats de con
 | 8 | Mémos sans contrôle | ✅ **Résolu** (middleware + test intégration) |
 
 ### 🧪 Validation technique
-- **Tests** : 68 passed (12 suites), 0 failed
+- **Tests unitaires/intégration au snapshot** : 68 passed (12 suites), 0 failed
+- **Validation Docker E2E ajoutée le 3 décembre 2026** : 6/6 tests Playwright réussis
 - **Build backend** : ✅
 - **Build frontend** : ✅
 - **Audits dépendances** :

@@ -24,7 +24,8 @@ La réévaluation du code a confirmé trois problèmes de contrôle d'accès. Le
 - **Téléversement :** le contrôleur vérifie l'appartenance après le décodage multipart et avant tout stockage distant; le fichier temporaire est nettoyé en cas de refus.
 - **Mémos :** l'appartenance est vérifiée avant toute écriture ou émission d'événement; le test d'intégration confirme qu'un non-membre ne crée ni mémo ni activité.
 - **CamPay :** le checkout mobile répond `503` et n'appelle pas le fournisseur tant que le rapprochement de paiement n'est pas implémenté.
-- **Validation :** 12 suites et 68 tests passent; les builds backend et frontend réussissent.
+- **Validation historique :** 12 suites et 68 tests étaient verts au snapshot de novembre 2026.
+- **Validation Docker E2E du 3 décembre 2026 :** 6/6 tests Playwright réussissent sur la pile frontend, backend et PostgreSQL.
 - **Dépendances :** `npm audit` et `npm audit --omit=dev` rapportent 0 vulnérabilité à la racine, dans le backend et dans le frontend; `pnpm audit` et `pnpm audit --prod` rapportent aussi 0 vulnérabilité.
 
 ## Audit des dépendances

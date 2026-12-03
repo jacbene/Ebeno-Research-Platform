@@ -1,7 +1,7 @@
 # Installation Ebeno Research Platform — Self-Hosted
 
 **Guide pour institutions académiques**  
-Version : 2.5.0+ — Dernière mise à jour : Novembre 2026
+Version documentée : 2.5.0 — Dernière mise à jour : 3 décembre 2026
 
 > 🎯 **Objectif** : déployer la plateforme Ebeno Research sur vos propres serveurs, avec une **souveraineté totale sur les données de recherche**. Aucune donnée n'est envoyée à des services cloud tiers pour l'IA (sauf fallback optionnel explicitement activé).
 
@@ -92,8 +92,8 @@ docker compose logs -f ollama-init
 # Attendre "success" ou "pulled llama3.1", puis Ctrl+C
 
 # 5. Vérifier
-curl -s http://localhost:5000/api/health
-# Attendu : {"status":"ok"}
+curl -s http://localhost:5001/api/health/ready
+# Attendu : {"ready":true,"checks":{...}}
 ```
 
 💡 Pour un environnement de production, préférez la section 4 (configuration détaillée) avant de lancer docker compose up -d.
@@ -143,21 +143,16 @@ BREVO_API_KEY=<votre clé Brevo>
 # Démarrer tous les services en arrière-plan
 docker compose up -d
 
-# Vérifier l'état (7 services attendus)
+# Vérifier l'état des services
 docker compose ps
 ```
 
 Sortie attendue :
 
 ```
-NAME                 STATUS
-ebeno-db             running (healthy)
-ebeno-minio          running (healthy)
-ebeno-minio-init     exited (0)      ← attendu
-ebeno-ollama         running
-ebeno-ollama-init    exited (0)      ← attendu
-ebeno-backend        running
-ebeno-frontend       running
+Les noms exacts des conteneurs dépendent du nom du dossier/projet Compose.
+Attendez notamment les services `db`, `backend` et `frontend` en état `healthy`,
+et les services one-shot `ollama-init`, `minio-init` et `whisper-init` en `exited (0)`.
 ```
 
 ⚠️ minio-init et ollama-init sont des jobs d'initialisation one-shot. exited (0) = succès.
@@ -190,7 +185,7 @@ Deux options :
 
 a) Via l'interface web (recommandé)
 
-1. Aller sur http://localhost:3000
+1. Aller sur http://localhost
 2. Cliquer sur Inscription
 3. S'inscrire avec votre email
 4. Vérifier l'email de confirmation
@@ -214,7 +209,7 @@ console.log('Password hash:', bcrypt.hashSync('motdepasse', 10));
 
 ```bash
 # Backend
-curl -s http://localhost:5000/api/health
+curl -s http://localhost:5001/api/health/ready
 
 # Base de données
 docker compose exec db psql -U ebeno -d ebeno -c "\dt"
@@ -232,7 +227,7 @@ curl -s http://localhost:11434/api/tags | jq '.models[].name'
 
 | Service | URL | Identifiants |
 |---|---|---|
-| Frontend Ebeno | http://localhost:3000 | Compte créé en section 7 |
+| Frontend Ebeno | http://localhost | Compte créé en section 7 |
 | API Backend | http://localhost:5001/api | — |
 | Console MinIO | http://localhost:9001 | MINIO_ACCESS_KEY / MINIO_SECRET_KEY |
 
@@ -399,7 +394,7 @@ mc ls ebeno/
 
 3. Upload de bout en bout (via l'application)
 
-1. Connectez-vous sur http://localhost:3000
+1. Connectez-vous sur http://localhost
 2. Créez un projet → uploadez un fichier (PDF, DOCX, etc.)
 3. Vérifiez que l'objet apparaît dans MinIO :
 

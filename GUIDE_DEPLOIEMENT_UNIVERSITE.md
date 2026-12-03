@@ -22,7 +22,7 @@ En choisissant le déploiement **Self-Hosted (sur vos serveurs)**, votre institu
 
 ## 2. Architecture & Composants (100% Souverain)
 
-L'infrastructure auto-hébergée repose sur **11 services conteneurisés (Docker)** :
+L'infrastructure auto-hébergée repose sur **14 services déclarés dans Docker Compose** :
 
 | Composant | Technologie | Rôle |
 |---|---|---|
@@ -33,7 +33,9 @@ L'infrastructure auto-hébergée repose sur **11 services conteneurisés (Docker
 | **IA Texte** | Ollama (llama3.1) | Résumés, analyse thématique, traduction |
 | **IA Audio** | Whisper Local | Transcription des entretiens et réunions |
 | **Emails** | Mailpit / Mailu / Postfix | Envoi des notifications (vérification, alertes) |
-| **Monitoring** | GlitchTip (clone Sentry) | Suivi des erreurs et performances |
+| **Monitoring** | GlitchTip + Redis | Suivi des erreurs et performances |
+| **Emails locaux** | Mailpit | SMTP local pour les environnements de test |
+| **Initialisation** | Ollama-init, Whisper-init, MinIO-init | Jobs one-shot de préparation |
 
 > 💡 **Note importante** : L'ensemble de ces services est piloté par un seul fichier `docker-compose.yml`. L'installation technique détaillée est disponible dans le fichier `INSTALL_SELF_HOSTED.md`.
 
@@ -103,7 +105,7 @@ Le modèle self-hosted transforme un coût récurrent (SaaS) en un investissemen
 - [ ] Installer Docker et Docker Compose.
 - [ ] Cloner le dépôt Ebeno.
 - [ ] Configurer le fichier `backend/.env` (secrets, SMTP, MinIO).
-- [ ] Lancer `docker compose up -d` (les 11 services démarrent).
+- [ ] Lancer `docker compose up -d` (attendre la fin des services one-shot).
 - [ ] Vérifier le bon fonctionnement via `docker compose ps` et les tests de santé (`/api/health`).
 
 ### Phase 2 — Configuration réseau et TLS (Semaine 2)

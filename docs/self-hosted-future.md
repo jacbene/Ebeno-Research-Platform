@@ -1,4 +1,6 @@
-# Ebeno Research Platform — Vision "Self-Hosted" (On-Premise)
+# Ebeno Research Platform — Position et feuille de route "Self-Hosted"
+
+**Dernière mise à jour : 3 décembre 2026**
 
 ## Contexte & Enjeu
 De nombreux chercheurs (santé, droit, sciences politiques) font face à des exigences strictes de confidentialité (RGPD, comités d'éthique, données sensibles). Les solutions SaaS classiques (Cloud US) sont souvent bloquées par les institutions. 
@@ -7,13 +9,13 @@ L'objectif de ce chantier est de proposer une version **entièrement autonome** 
 
 ## Les 3 Niveaux d'Autonomie
 
-### Niveau 1 — Self-Hosted pour les Institutions (Docker)
+### Niveau 1 — Self-Hosted pour les Institutions (Docker) — disponible
 **Cible :** Clients plan "Institution".
-**Principe :** L'université déploie Ebeno sur son propre serveur (via Docker Compose). 
-**Stack :**
+**Principe :** L'université déploie Ebeno sur son propre serveur via Docker Compose.
+**Stack actuellement disponible :**
 - Base de données : PostgreSQL local.
 - IA : Ollama (modèles Llama 3.1 / Mistral) + Whisper.cpp pour l'audio.
-- Pas de dépendance aux APIs Cloud (DeepSeek/OpenAI/Paddle).
+- Les fournisseurs cloud restent optionnels pour les fonctions dont aucun équivalent local n'est configuré.
 **Argument commercial :** "Vos données ne quittent jamais votre université." (Facturation de la licence d'usage).
 
 ### Niveau 2 — Mode Hybride "Confidentialité" (Desktop App)
@@ -24,11 +26,12 @@ L'objectif de ce chantier est de proposer une version **entièrement autonome** 
 **Cible :** Chercheurs sur le terrain sans connexion.
 **Principe :** Modèles ultra-légers (ex: Phi-3 quantifié) tournant directement sur le smartphone. À réserver pour des tâches basiques.
 
-## Préparation technique (déjà en place)
-- `chatService.ts` utilise une cascade de fournisseurs. Il suffit d'ajouter un 3ème fournisseur `ollama` en fonction de la variable d'environnement `OLLAMA_URL`.
+## Implémentation technique actuelle
+- `chatService.ts` utilise une cascade de fournisseurs qui passe notamment par Ollama lorsque `OLLAMA_URL` est configuré.
 - `summaryService.ts` et `translationService.ts` sont déjà abstraits via des fonctions de fallback.
 
 ## Roadmap
-- [ ] V1 (Actuelle) : SaaS Cloud avec DeepSeek/OpenAI.
-- [ ] V2 (Dans 6-12 mois) : Offre Docker Compose pour les Institutions (Ollama).
-- [ ] V3 (Plus tard) : Application desktop hybride.
+- [x] Version SaaS Cloud avec DeepSeek/OpenAI.
+- [x] Offre Docker Compose pour les Institutions avec Ollama, Whisper, MinIO, Mailpit et GlitchTip.
+- [ ] Application desktop hybride.
+- [ ] Mode entièrement local sur mobile.
