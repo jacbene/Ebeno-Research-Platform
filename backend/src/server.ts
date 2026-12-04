@@ -68,6 +68,7 @@ import fieldDataRoutes from './routes/fieldDataRoutes';
 import peerReviewRoutes from './routes/peerReviewRoutes';
 import writingAssistantRoutes from './routes/writingAssistantRoutes';
 import oauthRoutes from './routes/oauthRoutes';
+import integrationRoutes from './routes/integrationRoutes';
 
 // Socket + DB + Services
 import { CollaborationSocketHandler } from './sockets/collaborationSocket';
@@ -294,6 +295,7 @@ app.use('/api/field-data', fieldDataRoutes);
 app.use('/api/peer-reviews', peerReviewRoutes);
 app.use('/api/writing', writingAssistantRoutes);
 app.use('/api/oauth', oauthRoutes);
+app.use('/api/integrations', integrationRoutes);
 app.use('/api/activity', activityRoutes);
 app.use('/api/search', searchRoutes);
 app.use('/api/stats', statsRoutes);

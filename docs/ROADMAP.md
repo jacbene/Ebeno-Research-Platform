@@ -147,7 +147,8 @@ De nombreux chercheurs (santé, droit) font face à des exigences strictes de co
 - [x] Zotero : synchronisation API directe.
 - [x] Mendeley : compatibilité via import/export RIS.
 - [x] NVivo / MAXQDA : export CSV interopérable des codes et extraits.
-- [ ] Google Scholar / ORCID.
+- [x] Google Scholar : recherche publique et import des résultats dans le projet.
+- [x] ORCID : consultation du profil public et liaison de l’identifiant utilisateur.
 
 ---
 

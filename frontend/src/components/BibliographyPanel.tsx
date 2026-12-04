@@ -47,6 +47,11 @@ export const BibliographyPanel: React.FC<Props> = ({ projectId }) => {
   const [zoteroApiKey, setZoteroApiKey] = useState('');
   const [zoteroLibraryType, setZoteroLibraryType] = useState<'user' | 'group'>('user');
   const [zoteroLoading, setZoteroLoading] = useState(false);
+  const [scholarQuery, setScholarQuery] = useState('');
+  const [scholarResults, setScholarResults] = useState<Array<{ title: string; authors: string[]; year?: number; url?: string; snippet?: string }>>([]);
+  const [scholarLoading, setScholarLoading] = useState(false);
+  const [orcidId, setOrcidId] = useState('');
+  const [orcidProfile, setOrcidProfile] = useState<{ orcidId: string; name?: string; works: string[] } | null>(null);
 
   const load = async () => {
     setLoading(true);
@@ -170,6 +175,59 @@ export const BibliographyPanel: React.FC<Props> = ({ projectId }) => {
     }
   };
 
+  const searchScholar = async () => {
+    if (!scholarQuery.trim()) return;
+    setScholarLoading(true);
+    setError('');
+    try {
+      const res = await api.post('/integrations/google-scholar/search', {
+        query: scholarQuery,
+        maxResults: 10,
+      });
+      setScholarResults(res.data.data || []);
+    } catch (err: any) {
+      setError(err.response?.data?.message || 'Recherche Google Scholar impossible.');
+    } finally {
+      setScholarLoading(false);
+    }
+  };
+
+  const importScholarResults = async () => {
+    if (!scholarResults.length) return;
+    setError('');
+    try {
+      const res = await api.post('/integrations/google-scholar/import', {
+        projectId,
+        references: scholarResults,
+      });
+      await load();
+      setError(`${res.data.data?.length || 0} référence(s) importée(s) depuis les résultats.`);
+    } catch (err: any) {
+      setError(err.response?.data?.message || 'Import impossible.');
+    }
+  };
+
+  const lookupOrcid = async () => {
+    setError('');
+    try {
+      const res = await api.get(`/integrations/orcid/${encodeURIComponent(orcidId.trim())}`);
+      setOrcidProfile(res.data.data);
+    } catch (err: any) {
+      setError(err.response?.data?.message || 'Profil ORCID introuvable.');
+    }
+  };
+
+  const linkOrcid = async () => {
+    setError('');
+    try {
+      await api.post('/integrations/orcid/link', { orcidId: orcidId.trim() });
+      await lookupOrcid();
+      setError('Compte ORCID lié avec succès.');
+    } catch (err: any) {
+      setError(err.response?.data?.message || 'Liaison ORCID impossible.');
+    }
+  };
+
   return (
     <div style={{ display: 'grid', gap: '16px' }}>
       <form onSubmit={createReference} style={{ display: 'grid', gap: '10px', padding: '16px', background: '#f9fafb', borderRadius: '8px', border: '1px solid #e5e7eb' }}>
@@ -196,6 +254,40 @@ export const BibliographyPanel: React.FC<Props> = ({ projectId }) => {
         </div>
         <button type="submit" style={{ justifySelf: 'start', padding: '10px 16px', border: 'none', borderRadius: '6px', background: '#2563eb', color: 'white', fontWeight: 700 }}>Ajouter</button>
       </form>
+
+      <section style={{ padding: '16px', border: '1px solid #e5e7eb', borderRadius: '8px', background: 'white' }}>
+        <h3 style={{ margin: '0 0 8px' }}>Google Scholar / ORCID</h3>
+        <div style={{ display: 'grid', gap: '10px' }}>
+          <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
+            <input placeholder="Recherche Google Scholar" value={scholarQuery} onChange={e => setScholarQuery(e.target.value)} style={{ flex: 1, minWidth: '220px', padding: '10px', border: '1px solid #d1d5db', borderRadius: '6px' }} />
+            <button type="button" onClick={searchScholar} disabled={scholarLoading || !scholarQuery.trim()} style={{ padding: '10px 12px', border: 'none', borderRadius: '6px', background: '#4285f4', color: 'white', cursor: scholarLoading ? 'wait' : 'pointer' }}>{scholarLoading ? 'Recherche...' : 'Rechercher'}</button>
+          </div>
+          {scholarResults.length > 0 && (
+            <div style={{ display: 'grid', gap: '6px' }}>
+              {scholarResults.map((result, index) => (
+                <article key={`${result.title}-${index}`} style={{ padding: '8px', border: '1px solid #e5e7eb', borderRadius: '6px' }}>
+                  <strong style={{ fontSize: '12px' }}>{result.title}</strong>
+                  <div style={{ fontSize: '11px', color: '#6b7280' }}>{result.authors?.join(', ')}{result.year ? ` · ${result.year}` : ''}</div>
+                  {result.url && <a href={result.url} target="_blank" rel="noreferrer" style={{ fontSize: '11px' }}>Voir la source</a>}
+                </article>
+              ))}
+              <button type="button" onClick={importScholarResults} style={{ justifySelf: 'start', padding: '8px 12px', border: '1px solid #d1d5db', borderRadius: '6px', background: 'white', cursor: 'pointer' }}>Importer les résultats dans le projet</button>
+            </div>
+          )}
+          <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap', alignItems: 'center' }}>
+            <input placeholder="ORCID (0000-0002-1825-0097)" value={orcidId} onChange={e => setOrcidId(e.target.value)} style={{ flex: 1, minWidth: '220px', padding: '10px', border: '1px solid #d1d5db', borderRadius: '6px' }} />
+            <button type="button" onClick={lookupOrcid} disabled={!orcidId.trim()} style={{ padding: '10px 12px', border: '1px solid #d1d5db', borderRadius: '6px', background: 'white', cursor: 'pointer' }}>Consulter</button>
+            <button type="button" onClick={linkOrcid} disabled={!orcidId.trim()} style={{ padding: '10px 12px', border: 'none', borderRadius: '6px', background: '#a6ce39', color: '#1f2937', cursor: 'pointer', fontWeight: 700 }}>Lier ORCID</button>
+          </div>
+          {orcidProfile && (
+            <div style={{ fontSize: '12px', color: '#4b5563' }}>
+              <strong>{orcidProfile.name || orcidProfile.orcidId}</strong>
+              {orcidProfile.works.length > 0 && <div>{orcidProfile.works.length} titre(s) de travaux publics affichés.</div>}
+            </div>
+          )}
+          <p style={{ margin: 0, fontSize: '11px', color: '#6b7280' }}>Google Scholar est une interface publique susceptible d’être limitée ou bloquée. ORCID utilise le profil public officiel.</p>
+        </div>
+      </section>
 
       <section style={{ padding: '16px', border: '1px solid #e5e7eb', borderRadius: '8px', background: '#f9fafb' }}>
         <h3 style={{ margin: '0 0 8px' }}>Intégration Zotero / Mendeley</h3>
