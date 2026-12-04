@@ -10,6 +10,7 @@ interface ProjectCode {
   segments: Array<{
     id: string;
     document_id: string;
+    source_type?: 'transcription' | 'memo' | 'file';
     start_offset: number;
     end_offset: number;
     selected_text: string;
@@ -22,9 +23,10 @@ interface CodePanelProps {
   onFilterChange: (codeName: string | null) => void;
   activeFilter: string | null;
   refreshTrigger?: number;
+  onSegmentOpen?: (segment: ProjectCode['segments'][number]) => void;
 }
 
-export const CodePanel: React.FC<CodePanelProps> = ({ projectId, onFilterChange, activeFilter, refreshTrigger }) => {
+export const CodePanel: React.FC<CodePanelProps> = ({ projectId, onFilterChange, activeFilter, refreshTrigger, onSegmentOpen }) => {
   const [codes, setCodes] = useState<ProjectCode[]>([]);
   const [loading, setLoading] = useState(true);
   const [memoModal, setMemoModal] = useState<{ open: boolean; codeName: string; color: string }>({
@@ -224,24 +226,33 @@ export const CodePanel: React.FC<CodePanelProps> = ({ projectId, onFilterChange,
           ) : (
             <div style={{ display: 'grid', gap: '8px' }}>
               {activeCode.segments.map(segment => (
-                <blockquote
+                <button
                   key={segment.id}
+                  type="button"
+                  onClick={() => onSegmentOpen?.(segment)}
                   style={{
+                    display: 'block',
+                    width: '100%',
                     margin: 0,
                     padding: '10px 12px',
+                    border: 'none',
                     borderLeft: `4px solid ${activeCode.color}`,
                     backgroundColor: '#f9fafb',
                     borderRadius: '4px',
                     color: '#374151',
+                    textAlign: 'left',
+                    cursor: onSegmentOpen ? 'pointer' : 'default',
                   }}
+                  aria-label={`Voir l’extrait « ${segment.selected_text} » dans ${segment.source_title || 'sa source'}`}
                 >
-                  <div style={{ fontSize: '11px', color: '#6b7280', marginBottom: '4px' }}>
+                  <span style={{ display: 'block', fontSize: '11px', color: '#6b7280', marginBottom: '4px' }}>
                     {segment.source_title || 'Source sans titre'} · caractères {segment.start_offset + 1}-{segment.end_offset}
-                  </div>
-                  <div style={{ fontSize: '13px', whiteSpace: 'pre-wrap' }}>
+                    {segment.source_type ? ` · ${segment.source_type}` : ''}
+                  </span>
+                  <span style={{ display: 'block', fontSize: '13px', whiteSpace: 'pre-wrap' }}>
                     « {segment.selected_text} »
-                  </div>
-                </blockquote>
+                  </span>
+                </button>
               ))}
             </div>
           )}

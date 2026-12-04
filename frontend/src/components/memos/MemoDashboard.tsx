@@ -55,7 +55,32 @@ const MemoDashboard: React.FC<MemoDashboardProps> = ({ projectId }) => {
   };
 
   const exportMemos = () => {
-  toast.addToast({ type: 'info', title: 'Export à venir', message: 'Fonctionnalité en cours de développement.' });
+    if (!statistics) {
+      toast.addToast({ type: 'error', title: 'Aucun mémo à exporter' });
+      return;
+    }
+    const rows = [
+      ['titre', 'contenu', 'type', 'auteur', 'créé_le'],
+      ...statistics.recentMemos.map((memo: any) => [
+        memo.title,
+        memo.content,
+        memo.linkedToCodeId ? 'code' : memo.linkedToDocumentId ? 'document' : memo.linkedToAnnotationId ? 'annotation' : 'standalone',
+        memo.user?.profile ? `${memo.user.profile.firstName || ''} ${memo.user.profile.lastName || ''}`.trim() : '',
+        memo.createdAt ? new Date(memo.createdAt).toISOString() : '',
+      ]),
+    ];
+    const escape = (value: unknown) =>
+      `"${String(value ?? '').replace(/"/g, '""').replace(/\r/g, ' ').replace(/\n/g, ' ')}"`;
+    const csv = rows.map(row => row.map(escape).join(';')).join('\n');
+    const url = URL.createObjectURL(new Blob([`\ufeff${csv}`], { type: 'text/csv;charset=utf-8' }));
+    const anchor = document.createElement('a');
+    anchor.href = url;
+    anchor.download = 'ebeno-memos.csv';
+    document.body.appendChild(anchor);
+    anchor.click();
+    anchor.remove();
+    URL.revokeObjectURL(url);
+    toast.addToast({ type: 'success', title: 'Export des mémos téléchargé' });
   };
 
   if (loading && !statistics) {

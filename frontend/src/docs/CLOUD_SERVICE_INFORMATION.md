@@ -62,3 +62,4 @@ Pour confirmer les quotas, le niveau de support, SSO/SCIM, les régions de donn�
 **contact@ebenoresearch.com**
 
 La réponse écrite et les documents contractuels doivent préciser les engagements applicables à votre abonnement.
+

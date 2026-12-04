@@ -64,7 +64,7 @@ if (codes.length < 2) {
       ]),
     ];
     const csv = rows
-      .map(row => row.map(value => `"${String(value).replaceAll('"', '""')}"`).join(';'))
+      .map(row => row.map(value => `"${String(value).replace(/"/g, '""')}"`).join(';'))
       .join('\n');
     const url = URL.createObjectURL(new Blob(['\ufeff' + csv], { type: 'text/csv;charset=utf-8' }));
     const anchor = document.createElement('a');

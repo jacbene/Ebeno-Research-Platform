@@ -543,7 +543,7 @@ const handleLogin = () => {
     <ThemeProvider>
       <LanguageProvider>
         <ToastProvider>
-          <Router future={{ v7_relativeSplatPath: true }}>
+          <Router>
          <ErrorBoundary>
   <AppRoutes
     isAuthenticated={isAuthenticated}

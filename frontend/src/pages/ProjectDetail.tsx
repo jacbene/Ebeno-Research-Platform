@@ -32,6 +32,7 @@ import TranslateModal from '../components/TranslateModal';
 import CommentSection from '../components/CommentSection';
 import { TextCoder } from '../components/TextCoder'; // ✅ NOUVEL IMPORT
 import { CodePanel } from '../components/CodePanel'; // ✅ NOUVEL IMPORT
+import { SuggestedCodes } from '../components/SuggestedCodes';
 import { ThemeAnalysisPanel } from '../components/ThemeAnalysisPanel';
 import { CooccurrencePanel } from '../components/CooccurrencePanel';
 import { ThematicAnalysisPanel } from '../components/ThematicAnalysisPanel';
@@ -695,6 +696,33 @@ const [codeRefresh, setCodeRefresh] = useState(0);
     else if (result.source === 'file') setPreviewFile(result);
   };
 
+  const handleCodedSegmentOpen = (segment: {
+    document_id: string;
+    source_type?: 'transcription' | 'memo' | 'file';
+  }) => {
+    if (segment.source_type === 'transcription') {
+      setActiveTab('transcriptions');
+      setSearchParams({
+        tab: 'transcriptions',
+        highlight: segment.document_id,
+      }, { replace: true });
+      return;
+    }
+    if (segment.source_type === 'memo') {
+      setActiveTab('memos');
+      setSearchParams({ tab: 'memos', highlight: segment.document_id }, { replace: true });
+      window.setTimeout(() => {
+        document.getElementById(`memo-${segment.document_id}`)?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      }, 400);
+      return;
+    }
+    setActiveTab('documents');
+    setSearchParams({
+      document: segment.document_id,
+      type: 'file',
+    }, { replace: true });
+  };
+
   const tabs = [
     { key: 'audio', label: t('projectDetail.tabs.audio', { count: transcriptions.length }) },
     { key: 'transcriptions', label: `🎙️ Transcriptions IA (${transcriptions.filter(t => t.status === 'COMPLETED' && t.transcriptText).length})` },
@@ -795,6 +823,34 @@ const [codeRefresh, setCodeRefresh] = useState(0);
         </div>
       </Card>
 
+      <section aria-labelledby="next-actions-title" style={{ marginTop: theme.spacing.lg }}>
+        <Card>
+          <h2 id="next-actions-title" style={{ margin: '0 0 12px 0', fontSize: '16px' }}>
+            Prochaines actions utiles
+          </h2>
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))', gap: '10px' }}>
+            {totalDocuments === 0 && (
+              <Button variant="primary" onClick={() => setActiveTab('documents')}>
+                1. Ajouter une source
+              </Button>
+            )}
+            {totalDocuments > 0 && memos.length === 0 && (
+              <Button variant="outline" onClick={() => setActiveTab('memos')}>
+                2. Prendre un premier mémo
+              </Button>
+            )}
+            {totalDocuments > 0 && (
+              <Button variant="outline" onClick={() => setActiveTab('analysis')}>
+                3. Coder et analyser
+              </Button>
+            )}
+            <Button variant="outline" onClick={handleExport} disabled={exporting}>
+              4. Exporter pour vérification
+            </Button>
+          </div>
+        </Card>
+      </section>
+
       <LocalErrorBoundary name="PresenceBar">
         <PresenceBar users={Array.isArray(users) ? users : []} connected={!!connected} />
       </LocalErrorBoundary>
@@ -887,10 +943,14 @@ const [codeRefresh, setCodeRefresh] = useState(0);
           </select>
         </div>
       ) : (
-        <div style={{ display: 'flex', gap: theme.spacing.sm, marginTop: theme.spacing.lg, borderBottom: `1px solid ${colors.gray[200]}`, flexWrap: 'wrap' }}>
+        <div role="tablist" aria-label="Sections du projet" style={{ display: 'flex', gap: theme.spacing.sm, marginTop: theme.spacing.lg, borderBottom: `1px solid ${colors.gray[200]}`, flexWrap: 'wrap' }}>
           {tabs.map(tab => (
             <button
               key={tab.key}
+              type="button"
+              role="tab"
+              aria-selected={activeTab === tab.key}
+              tabIndex={activeTab === tab.key ? 0 : -1}
               onClick={() => {
                 setActiveTab(tab.key as any);
                 if (tab.key === 'analysis') fetchAnalysis();
@@ -1039,6 +1099,7 @@ const [codeRefresh, setCodeRefresh] = useState(0);
     onFilterChange={setActiveCodeFilter}
     activeFilter={activeCodeFilter}
     refreshTrigger={codeRefresh}
+    onSegmentOpen={handleCodedSegmentOpen}
   />
 </div>
                 {transcriptions
@@ -1192,7 +1253,7 @@ const [codeRefresh, setCodeRefresh] = useState(0);
               <p style={{ color: colors.gray[500] }}>{t('projectDetail.memos.empty')}</p>
             ) : (
               memos.map(m => (
-                <div key={m.id} style={{ padding: theme.spacing.sm, borderBottom: '1px solid #eee' }}>
+                <div id={`memo-${m.id}`} key={m.id} style={{ padding: theme.spacing.sm, borderBottom: '1px solid #eee' }}>
                   <div style={{ display: 'flex', justifyContent: 'space-between', flexWrap: 'wrap', gap: theme.spacing.sm }}>
                     <div>
                       <strong>{m.title}</strong>
@@ -1265,6 +1326,9 @@ const [codeRefresh, setCodeRefresh] = useState(0);
 
         {activeTab === 'analysis' && (
           <Card title={t('projectDetail.analysis.title')}>
+            <section aria-labelledby="suggested-codes-title" style={{ marginBottom: '24px' }}>
+              <SuggestedCodes projectId={encodedId} />
+            </section>
     <div style={{ marginBottom: '24px', paddingBottom: '24px', borderBottom: `1px solid ${colors.gray[200]}` }}>
       <ThemeAnalysisPanel projectId={encodedId} refreshTrigger={codeRefresh} />
     </div> 

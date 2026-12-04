@@ -55,4 +55,4 @@ Nous pouvons mettre à jour cette politique. En cas de changement majeur, nous v
 
 Pour toute question sur cette Politique de Confidentialité, contactez-nous à [contact@ebenoresearch.com](mailto:contact@ebenoresearch.com).
 
-Pour les fournisseurs indiqués, les transferts de données, les limites d'offre et les garanties non publiées, consultez la [fiche d'information Ebeno Cloud](./CLOUD_SERVICE_INFORMATION.md). Les régions exactes, durées de conservation chez les prestataires et clauses contractuelles doivent être confirmées avant le traitement de données sensibles.
+Pour les fournisseurs indiqués, les transferts de données, les limites d'offre et les garanties non publiées, consultez la [fiche d'information Ebeno Cloud](/docs/cloud-service-information). Les régions exactes, durées de conservation chez les prestataires et clauses contractuelles doivent être confirmées avant le traitement de données sensibles.

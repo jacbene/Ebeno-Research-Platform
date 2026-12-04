@@ -1,4 +1,5 @@
 import React from 'react';
+import { Link } from 'react-router-dom';
 import LegalLanguageNotice from '../components/LegalLanguageNotice';
 
 const PrivacyPage: React.FC = () => {
@@ -67,7 +68,7 @@ const PrivacyPage: React.FC = () => {
           <section>
             <h2 className="text-xl font-bold text-gray-900 dark:text-white mb-2">6. Prestataires et traitements externes</h2>
             <p>
-              Selon la fonctionnalité et la configuration active, le service peut faire appel à des prestataires d'hébergement, de stockage, d'IA, de transcription, d'email et de paiement. Les données nécessaires à la fonctionnalité utilisée peuvent leur être transmises. La liste des composants et les limites des informations actuellement vérifiées figurent dans notre <a href="/docs/CLOUD_SERVICE_INFORMATION.md" className="text-blue-600 dark:text-blue-400 hover:underline">fiche d'information Ebeno Cloud</a>.
+              Selon la fonctionnalité et la configuration active, le service peut faire appel à des prestataires d'hébergement, de stockage, d'IA, de transcription, d'email et de paiement. Les données nécessaires à la fonctionnalité utilisée peuvent leur être transmises. La liste des composants et les limites des informations actuellement vérifiées figurent dans notre <Link to="/docs/cloud-service-information" className="text-blue-600 dark:text-blue-400 hover:underline">fiche d'information Ebeno Cloud</Link>.
             </p>
             <p className="mt-2">
               Les régions de traitement, durées de conservation et sous-traitants ultérieurs doivent être confirmés pour l'environnement et le contrat concernés. Contactez-nous avant d'importer des données sensibles si ces éléments sont requis par votre institution.

@@ -237,6 +237,10 @@ const Dashboard: React.FC = () => {
   const [newDescription, setNewDescription] = useState('');
   const [creating, setCreating] = useState(false);
   const [error, setError] = useState('');
+  const [onboardingDismissed, setOnboardingDismissed] = useState(
+    () => localStorage.getItem('ebeno:onboarding:dismissed') === 'true'
+  );
+  const [projectTemplate, setProjectTemplate] = useState<'blank' | 'interview' | 'observation' | 'document' | 'team'>('blank');
 
   const currentUser = useMemo(() => {
     try {
@@ -297,7 +301,14 @@ const Dashboard: React.FC = () => {
     try {
       const response = await api.post('/projects', {
         title: newTitle.trim(),
-        description: newDescription.trim() || undefined,
+        description: newDescription.trim() ||
+          ({
+            interview: 'Projet de recherche à partir d’entretiens : sources, transcriptions, codes et mémos.',
+            observation: 'Projet de terrain basé sur des observations, notes de terrain et matériaux contextualisés.',
+            document: 'Projet d’analyse documentaire : corpus, références, extraits et synthèses.',
+            team: 'Projet collaboratif : sources, analyses partagées, rôles et suivi des contributions.',
+            blank: '',
+          }[projectTemplate]),
       });
       if (response.data.success) {
         setNewTitle('');
@@ -484,15 +495,69 @@ const Dashboard: React.FC = () => {
           </div>
         </Link>
       ) : (
-        <div className="mb-6 bg-gray-50 border-2 border-dashed border-gray-300 rounded-xl p-6 text-center">
-          <div className="text-4xl mb-2">🚀</div>
-          <h3 className="text-lg font-bold text-gray-800 mb-1">
-            {t('dashboard.onboarding.title', 'Bienvenue dans votre espace de recherche')}
-          </h3>
-          <p className="text-gray-600 text-sm">
-            {t('dashboard.onboarding.desc', 'Créez votre premier projet pour commencer à utiliser le Chat IA.')}
-          </p>
-        </div>
+        !onboardingDismissed && (
+          <section
+            aria-labelledby="guided-start-title"
+            className="mb-6 bg-white border-2 border-indigo-200 rounded-xl p-6"
+          >
+            <div style={{ display: 'flex', justifyContent: 'space-between', gap: '16px', alignItems: 'flex-start' }}>
+              <div>
+                <div className="text-3xl mb-2" aria-hidden="true">🚀</div>
+                <h2 id="guided-start-title" className="text-lg font-bold text-gray-800 mb-1">
+                  {t('dashboard.onboarding.title', 'Bienvenue dans votre espace de recherche')}
+                </h2>
+                <p className="text-gray-600 text-sm mb-4">
+                  {t('dashboard.onboarding.desc', 'Créez votre premier projet, puis ajoutez une source pour commencer.')}
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => {
+                  localStorage.setItem('ebeno:onboarding:dismissed', 'true');
+                  setOnboardingDismissed(true);
+                }}
+                style={{ border: 'none', background: 'transparent', color: '#6b7280', cursor: 'pointer' }}
+                aria-label="Masquer le démarrage guidé"
+              >
+                Ignorer
+              </button>
+            </div>
+            <ol style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))', gap: '12px', margin: 0, padding: 0, listStyle: 'none' }}>
+              {[
+                ['blank', '1', 'Projet vierge', 'Commencer sans modèle'],
+                ['interview', '2', 'Entretien', 'Transcriptions et codes'],
+                ['observation', '3', 'Observation', 'Notes de terrain'],
+                ['document', '4', 'Analyse documentaire', 'Corpus et références'],
+                ['team', '5', 'Projet d’équipe', 'Sources collaboratives'],
+              ].map(([value, step, title, description]) => (
+                <li key={value}>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setProjectTemplate(value as typeof projectTemplate);
+                      setShowCreateForm(true);
+                      window.setTimeout(() => document.querySelector<HTMLInputElement>('input[required]')?.focus(), 0);
+                    }}
+                    style={{
+                      width: '100%',
+                      minHeight: '92px',
+                      textAlign: 'left',
+                      padding: '14px',
+                      border: projectTemplate === value ? '2px solid #4A6CF7' : '1px solid #d1d5db',
+                      borderRadius: '10px',
+                      background: projectTemplate === value ? '#eef2ff' : 'white',
+                      cursor: 'pointer',
+                    }}
+                    aria-label={`${step}. ${title} : ${description}`}
+                  >
+                    <strong style={{ display: 'block', color: '#1f2937' }}>{step}. {title}</strong>
+                    <span style={{ display: 'block', marginTop: '4px', color: '#6b7280', fontSize: '13px' }}>{description}</span>
+                  </button>
+                </li>
+              ))}
+            </ol>
+          </section>
+        )
       )}
 
       {/* Sélecteur de projet */}
@@ -587,6 +652,30 @@ const Dashboard: React.FC = () => {
             </div>
           )}
           <form onSubmit={handleCreateProject}>
+            <div style={{ marginBottom: theme.spacing.md }}>
+              <label htmlFor="project-template" style={{ display: 'block', marginBottom: '6px', fontWeight: 600 }}>
+                Modèle facultatif
+              </label>
+              <select
+                id="project-template"
+                value={projectTemplate}
+                onChange={(event) => setProjectTemplate(event.target.value as typeof projectTemplate)}
+                style={{
+                  width: '100%',
+                  padding: '10px 12px',
+                  border: `1px solid ${colors.gray[300]}`,
+                  borderRadius: theme.borderRadius.md,
+                  backgroundColor: colors.white,
+                  color: colors.dark,
+                }}
+              >
+                <option value="blank">Projet vierge</option>
+                <option value="interview">Entretien</option>
+                <option value="observation">Observation</option>
+                <option value="document">Analyse documentaire</option>
+                <option value="team">Projet d’équipe</option>
+              </select>
+            </div>
             <Input
               label={t('dashboard.createProject.titleLabel')}
               type="text"

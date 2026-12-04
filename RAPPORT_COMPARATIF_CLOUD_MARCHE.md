@@ -125,7 +125,7 @@ La recommandation est de positionner Ebeno comme une offre **accessible et inté
 - [Page Tarifs](./frontend/src/pages/PricingPage.tsx)
 - [README et architecture déclarée](./README.md)
 - [Tests E2E Docker](./RAPPORT_TEST_E2E_DOCKER.md)
-- [Informations sur le service Ebeno Cloud](./frontend/public/docs/CLOUD_SERVICE_INFORMATION.md)
+- [Informations sur le service Ebeno Cloud](./frontend/src/docs/CLOUD_SERVICE_INFORMATION.md)
 
 ### Pages officielles des éditeurs consultées le 3 décembre 2026
 

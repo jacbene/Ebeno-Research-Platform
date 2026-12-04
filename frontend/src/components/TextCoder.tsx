@@ -126,8 +126,7 @@ export const TextCoder: React.FC<TextCoderProps> = ({
     }
   };
 
-  const handleDeleteSegment = async (segmentId: string, e: React.MouseEvent) => {
-    e.stopPropagation();
+  const handleDeleteSegmentById = async (segmentId: string) => {
     if (!confirm('Supprimer ce code ?')) return;
     try {
       await api.delete(`/codes/segments/${segmentId}`);
@@ -137,6 +136,11 @@ export const TextCoder: React.FC<TextCoderProps> = ({
     } catch (err) {
       toast.addToast({ type: 'error', title: 'Erreur lors de la suppression' });
     }
+  };
+
+  const handleDeleteSegment = async (segmentId: string, e: React.MouseEvent) => {
+    e.stopPropagation();
+    await handleDeleteSegmentById(segmentId);
   };
 
   const renderHighlightedText = () => {
@@ -171,7 +175,16 @@ export const TextCoder: React.FC<TextCoderProps> = ({
             boxShadow: filterCodeName ? `0 0 0 1px ${seg.color}` : 'none',
           }}
           title={`Code : ${seg.code_name} (cliquer pour supprimer)`}
+          role="button"
+          tabIndex={0}
+          aria-label={`Segment codé « ${seg.code_name} ». Activer pour supprimer ce code.`}
           onClick={(e) => handleDeleteSegment(seg.id, e)}
+          onKeyDown={(event) => {
+            if (event.key === 'Enter' || event.key === ' ') {
+              event.preventDefault();
+              void handleDeleteSegmentById(seg.id);
+            }
+          }}
         >
           {text.substring(seg.start_offset, seg.end_offset)}
         </span>
@@ -190,6 +203,8 @@ export const TextCoder: React.FC<TextCoderProps> = ({
     <div style={{ position: 'relative' }}>
       <div
         ref={containerRef}
+        role="region"
+        aria-label="Texte source sélectionnable pour le codage"
         style={{
           whiteSpace: 'pre-wrap',
           lineHeight: 1.8,
@@ -245,8 +260,8 @@ export const TextCoder: React.FC<TextCoderProps> = ({
           zIndex: 9999,
           width: '90%',
           maxWidth: '400px',
-        }}>
-          <p style={{ margin: '0 0 8px 0', fontSize: '13px', fontWeight: 'bold' }}>Nom du code :</p>
+        }} role="dialog" aria-modal="true" aria-labelledby="code-name-title">
+          <p id="code-name-title" style={{ margin: '0 0 8px 0', fontSize: '13px', fontWeight: 'bold' }}>Nom du code :</p>
           <input
             type="text"
             value={codeName}

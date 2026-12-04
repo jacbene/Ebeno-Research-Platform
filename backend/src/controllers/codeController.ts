@@ -86,9 +86,7 @@ export const getProjectCodes = async (req: Request, res: Response) => {
     const isMember = await db('project_members').where({ projectId, userId }).first();
     if (!isMember) return res.status(403).json({ error: 'Accès non autorisé' });
 
-    // Récupérer tous les segments codés du projet (tous documents confondus)
-    // On joint avec les transcriptions pour ne garder que celles du projet
-    const segments = await db('coded_segments')
+    const transcriptionSegments = await db('coded_segments')
       .join('transcriptions', 'coded_segments.document_id', 'transcriptions.id')
       .where('transcriptions.projectId', projectId)
       .where('coded_segments.document_type', 'transcription')
@@ -100,8 +98,43 @@ export const getProjectCodes = async (req: Request, res: Response) => {
         'coded_segments.start_offset',
         'coded_segments.end_offset',
         'coded_segments.selected_text',
-        'transcriptions.title as source_title'
-      );
+        'transcriptions.title as source_title',
+      )
+      .select(db.raw("'transcription' as source_type"));
+
+    const memoSegments = await db('coded_segments')
+      .join('memos', 'coded_segments.document_id', 'memos.id')
+      .where('memos.projectId', projectId)
+      .where('coded_segments.document_type', 'memo')
+      .select(
+        'coded_segments.id',
+        'coded_segments.code_name',
+        'coded_segments.color',
+        'coded_segments.document_id',
+        'coded_segments.start_offset',
+        'coded_segments.end_offset',
+        'coded_segments.selected_text',
+        'memos.title as source_title',
+      )
+      .select(db.raw("'memo' as source_type"));
+
+    const fileSegments = await db('coded_segments')
+      .join('project_files', 'coded_segments.document_id', 'project_files.id')
+      .where('project_files.projectId', projectId)
+      .where('coded_segments.document_type', 'file')
+      .select(
+        'coded_segments.id',
+        'coded_segments.code_name',
+        'coded_segments.color',
+        'coded_segments.document_id',
+        'coded_segments.start_offset',
+        'coded_segments.end_offset',
+        'coded_segments.selected_text',
+        'project_files.fileName as source_title',
+      )
+      .select(db.raw("'file' as source_type"));
+
+    const segments = [...transcriptionSegments, ...memoSegments, ...fileSegments];
 
     // Agréger par nom de code
     const aggregated: Record<string, { name: string; color: string; count: number; segments: any[] }> = {};

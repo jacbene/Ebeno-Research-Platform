@@ -35,8 +35,26 @@ interface ResponseQuestion {
   id: string;
   text: string;
   question_type: 'TEXT' | 'MULTIPLE_CHOICE' | 'SCALE';
-  options: string[] | string;
+  options: string[];
 }
+
+type ResponseQuestionInput = Omit<ResponseQuestion, 'options'> & {
+  options: string[] | string | null;
+};
+
+const parseResponseQuestionOptions = (options: ResponseQuestionInput['options']): string[] => {
+  if (Array.isArray(options)) return options;
+  if (typeof options !== 'string') return [];
+
+  try {
+    const parsed: unknown = JSON.parse(options);
+    return Array.isArray(parsed)
+      ? parsed.filter((option): option is string => typeof option === 'string')
+      : [];
+  } catch {
+    return [];
+  }
+};
 
 interface SurveyAnalysis {
   summary: string;
@@ -145,13 +163,9 @@ export const SurveyPanel: React.FC<{ projectId: string }> = ({ projectId }) => {
     setAnalysis(null);
     try {
       const res = await api.get(`/surveys/${surveyId}/responses`);
-      const loadedQuestions = (res.data.questions || []).map((question: ResponseQuestion) => ({
+      const loadedQuestions = (res.data.questions || []).map((question: ResponseQuestionInput) => ({
         ...question,
-        options: typeof question.options === 'string'
-          ? (() => {
-              try { return JSON.parse(question.options); } catch { return []; }
-            })()
-          : question.options || [],
+        options: parseResponseQuestionOptions(question.options),
       }));
       setResponseQuestions(loadedQuestions);
       setResponses(res.data.responses || []);
@@ -181,10 +195,10 @@ export const SurveyPanel: React.FC<{ projectId: string }> = ({ projectId }) => {
     const headers = ['Date', ...responseQuestions.map(question => question.text)];
     const rows = responses.map(response => [
       new Date(response.created_at).toLocaleString(),
-      ...responseQuestions.map(question => String(response.answers[question.id] ?? '').replaceAll('"', '""')),
+      ...responseQuestions.map(question => String(response.answers[question.id] ?? '').replace(/"/g, '""')),
     ]);
     const csv = [headers, ...rows]
-      .map(row => row.map(value => `"${String(value).replaceAll('"', '""')}"`).join(';'))
+      .map(row => row.map(value => `"${String(value).replace(/"/g, '""')}"`).join(';'))
       .join('\n');
     const url = URL.createObjectURL(new Blob(['\ufeff' + csv], { type: 'text/csv;charset=utf-8' }));
     const anchor = document.createElement('a');
@@ -425,7 +439,7 @@ export const SurveyPanel: React.FC<{ projectId: string }> = ({ projectId }) => {
                   ) : question.question_type === 'MULTIPLE_CHOICE' ? (
                     <select value={interviewAnswers[question.id] || ''} onChange={e => setInterviewAnswers(current => ({ ...current, [question.id]: e.target.value }))} style={{ width: '100%', padding: '8px', border: '1px solid #d1d5db', borderRadius: '6px' }}>
                       <option value="">Choisir une réponse</option>
-                      {(typeof question.options === 'string' ? (() => { try { return JSON.parse(question.options); } catch { return []; } })() : question.options).map(option => (
+                      {question.options.map(option => (
                         <option key={option} value={option}>{option}</option>
                       ))}
                     </select>

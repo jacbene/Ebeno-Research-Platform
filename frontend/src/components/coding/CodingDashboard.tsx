@@ -11,6 +11,7 @@ import {
   Download,
   AlertTriangle,
 } from 'lucide-react';
+import { api } from '../../services/api';
 
 interface CodingDashboardProps {
   projectId: string;
@@ -44,9 +45,24 @@ const CodingDashboard: React.FC<CodingDashboardProps> = ({ projectId }) => {
     loadStatistics();
   }, [loadStatistics]);
 
-  const exportAnnotations = () => {
-    // Fonction d'export à implémenter
-    toast.addToast({ type: 'info', title: 'Export à venir', message: 'Fonctionnalité en cours de développement.' });
+  const exportAnnotations = async () => {
+    try {
+      const response = await api.get(`/codes/project/${projectId}/export/caqdas`, {
+        responseType: 'blob',
+      });
+      const url = URL.createObjectURL(response.data);
+      const anchor = document.createElement('a');
+      anchor.href = url;
+      anchor.download = 'ebeno-caqdas-export.csv';
+      document.body.appendChild(anchor);
+      anchor.click();
+      anchor.remove();
+      URL.revokeObjectURL(url);
+      toast.addToast({ type: 'success', title: 'Export téléchargé', message: 'Les segments, sources et métadonnées sont inclus.' });
+    } catch (error) {
+      console.error('Erreur export codage:', error);
+      toast.addToast({ type: 'error', title: 'Échec de l’export', message: 'Réessayez lorsque la connexion est disponible.' });
+    }
   };
 
   if (loading && !statistics) {

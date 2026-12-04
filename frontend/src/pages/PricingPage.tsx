@@ -160,9 +160,9 @@ export default function PricingPage() {
           <p className="mt-2">
             Le support Institution est prioritaire, sans délai de réponse public. SSO/SCIM, SLA, régions d'hébergement et conditions de conservation doivent être confirmés au devis ; ils ne sont pas garantis par la seule page tarifaire.
           </p>
-          <a href="/docs/CLOUD_SERVICE_INFORMATION.md" className="inline-block mt-3 underline font-semibold">
+          <Link to="/docs/cloud-service-information" className="inline-block mt-3 underline font-semibold">
             Consulter les informations détaillées sur Ebeno Cloud
-          </a>
+          </Link>
         </section>
 
         {/* SELF-HOSTED (Souveraineté) */}
