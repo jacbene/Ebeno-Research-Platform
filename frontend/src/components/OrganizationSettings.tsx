@@ -42,6 +42,8 @@ export const OrganizationSettings = () => {
   const [inviting, setInviting] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [successMsg, setSuccessMsg] = useState<string | null>(null);
+  const [extraSeatQuantity, setExtraSeatQuantity] = useState(1);
+  const [transferMemberId, setTransferMemberId] = useState('');
 
   const fetchOrgData = async () => {
     try {
@@ -110,6 +112,19 @@ export const OrganizationSettings = () => {
     }
   };
 
+  const handleTransferOwnership = async () => {
+    if (!transferMemberId) return;
+    if (!window.confirm('Transférer la propriété de l’organisation à ce membre ? Cette action est irréversible.')) return;
+    try {
+      await api.post('/organizations/transfer-owner', { memberId: Number(transferMemberId) });
+      setSuccessMsg('Propriété transférée avec succès.');
+      setTransferMemberId('');
+      await fetchOrgData();
+    } catch (err: any) {
+      setError(err.response?.data?.error || 'Impossible de transférer la propriété.');
+    }
+  };
+
   if (loading) return <div className="p-4 text-gray-500">{t('common.loading')}</div>;
   if (!data) return null; // Ne rien afficher si l'utilisateur n'a pas d'organisation
 
@@ -141,15 +156,28 @@ export const OrganizationSettings = () => {
   <p className="text-gray-600 dark:text-gray-300 text-sm mb-4">
     Vous avez besoin de plus de {organization.max_seats} sièges ? Ajoutez-en à votre abonnement.
   </p>
+  <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+    Nombre de sièges à acheter
+  </label>
+  <input
+    type="number"
+    min={1}
+    max={50}
+    value={extraSeatQuantity}
+    onChange={(e) => setExtraSeatQuantity(Math.min(50, Math.max(1, Number(e.target.value) || 1)))}
+    className="w-28 mb-3 px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700"
+  />
   <div className="flex flex-col sm:flex-row gap-3">
     <PaddleCheckoutButton
       priceId={import.meta.env.VITE_PADDLE_PRICE_EXTRA_SEAT_MONTHLY}
-      label="+ 1 siège (10€/mois)"
+      quantity={extraSeatQuantity}
+      label={`+ ${extraSeatQuantity} siège(s) (10€ / siège / mois)`}
       className="flex-1 bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-2 px-6 rounded-lg transition-colors"
     />
     <PaddleCheckoutButton
       priceId={import.meta.env.VITE_PADDLE_PRICE_EXTRA_SEAT_YEARLY}
-      label="+ 1 siège (100€/an)"
+      quantity={extraSeatQuantity}
+      label={`+ ${extraSeatQuantity} siège(s) (100€ / siège / an)`}
       className="flex-1 bg-indigo-50 hover:bg-indigo-100 text-indigo-700 font-bold py-2 px-6 rounded-lg transition-colors"
     />
   </div>
@@ -222,6 +250,38 @@ export const OrganizationSettings = () => {
               )}
             </div>
           ))}
+        </div>
+      </div>
+
+      {/* Transfert de propriété */}
+      <div className="bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-lg p-6">
+        <h3 className="text-lg font-bold text-gray-900 dark:text-white mb-2">
+          Transférer la propriété
+        </h3>
+        <p className="text-sm text-gray-600 dark:text-gray-300 mb-4">
+          Sélectionnez un membre actif. Vous devenez membre après le transfert.
+        </p>
+        <div className="flex flex-col sm:flex-row gap-3">
+          <select
+            value={transferMemberId}
+            onChange={(e) => setTransferMemberId(e.target.value)}
+            className="flex-1 px-4 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700"
+          >
+            <option value="">Choisir un membre</option>
+            {members.filter(member => member.role !== 'owner').map(member => (
+              <option key={member.id} value={member.id}>
+                {member.user_name || member.user_email}
+              </option>
+            ))}
+          </select>
+          <button
+            type="button"
+            onClick={handleTransferOwnership}
+            disabled={!transferMemberId}
+            className="bg-amber-600 hover:bg-amber-700 text-white font-bold py-2 px-6 rounded-lg disabled:opacity-50"
+          >
+            Transférer
+          </button>
         </div>
       </div>
 

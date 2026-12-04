@@ -7,9 +7,10 @@ interface Props {
   label: string;
   className?: string;
   onSuccess?: () => void;
+  quantity?: number;
 }
 
-export const PaddleCheckoutButton = ({ priceId, label, className, onSuccess }: Props) => {
+export const PaddleCheckoutButton = ({ priceId, label, className, onSuccess, quantity = 1 }: Props) => {
   const toast = useToast();
   const [paddle, setPaddle] = useState<Paddle | null>(null);
   const [isInitializing, setIsInitializing] = useState(true);
@@ -41,7 +42,7 @@ export const PaddleCheckoutButton = ({ priceId, label, className, onSuccess }: P
 
     try {
       paddle.Checkout.open({
-        items: [{ priceId, quantity: 1 }],
+        items: [{ priceId, quantity: Math.max(1, quantity) }],
         customData: { userId: String(currentUser.id) },
         settings: {
           displayMode: 'overlay',

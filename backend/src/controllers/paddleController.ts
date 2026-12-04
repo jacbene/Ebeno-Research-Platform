@@ -92,35 +92,20 @@ const isExtraSeat = data.items?.some((item: any) =>
   item.price?.id === extraSeatMonthlyId || item.price?.id === extraSeatYearlyId
 );
 
-if (isExtraSeat) {
-  // Récupérer la quantité achetée
-  const seatItem = data.items.find((item: any) => 
-    item.price?.id === extraSeatMonthlyId || item.price?.id === extraSeatYearlyId
-  );
-  const quantity = seatItem?.quantity || 1;
-
-  // Trouver l'organisation du buyer (il doit être owner)
-  const org = await db('organizations').where({ owner_id: userId }).first();
-  
-  if (org) {
-    // Si l'abonnement de siège vient d'être créé (pas update), on incrémente
-    if (event_type === 'subscription.created') {
-      await db('organizations').where({ id: org.id }).increment('max_seats', quantity);
-      console.log(`🪑 +${quantity} siège(s) ajouté(s) à l'organisation ${org.id} (total : ${org.max_seats + quantity})`);
-    }
-  } else {
-    console.warn(`⚠️ Achat de siège par ${userId} mais aucune organisation trouvée.`);
-  }
-}
 
         // ✅ Si Institution, créer l'organisation
         if (isInstitution) {
           const existingOrg = await db('organizations').where({ owner_id: userId }).first();
           
           if (!existingOrg) {
+            const institutionOwner = await db('users').where({ id: userId }).first();
+            const organizationName =
+              institutionOwner?.institution
+                ? `Organisation ${institutionOwner.institution}`
+                : `Organisation de ${institutionOwner?.name || userId}`;
             // ✅ Correction du destructuring Knex
             const [{ id: orgId }] = await db('organizations').insert({
-              name: `Organisation de ${userId}`,
+              name: organizationName,
               owner_id: userId,
               paddle_subscription_id: data.id,
               paddle_customer_id: data.customer_id,
@@ -214,6 +199,21 @@ if (isExtraSeat) {
           });
         }
         console.log(`⚡ [Paddle] 1000 crédits PAYG ajoutés pour l'utilisateur ${userId}`);
+      }
+
+      // Achat de sièges supplémentaires : transaction unique et quantité Paddle
+      const extraSeatMonthlyId = process.env.PADDLE_PRICE_ID_EXTRA_SEAT_MONTHLY;
+      const extraSeatYearlyId = process.env.PADDLE_PRICE_ID_EXTRA_SEAT_YEARLY;
+      const seatItem = data.items?.find((item: any) =>
+        item.price?.id === extraSeatMonthlyId || item.price?.id === extraSeatYearlyId
+      );
+      if (seatItem && userId) {
+        const quantity = Math.max(1, Number(seatItem.quantity || 1));
+        const org = await db('organizations').where({ owner_id: userId }).first();
+        if (org) {
+          await db('organizations').where({ id: org.id }).increment('max_seats', quantity);
+          console.log(`🪑 +${quantity} siège(s) ajouté(s) à l'organisation ${org.id}`);
+        }
       }
     }
 

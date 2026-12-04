@@ -205,7 +205,45 @@ router.delete('/invitations/:invitationId', authenticate, requireOrgOwner, async
 });
 
 // ────────────────────────────────────────────────────────────
-// 5. Accepter l'invitation (authentifié)
+// 5. Transférer la propriété
+// ────────────────────────────────────────────────────────────
+router.post('/transfer-owner', authenticate, requireOrgOwner, async (req: any, res: any) => {
+  try {
+    const memberId = Number(req.body.memberId);
+    if (!Number.isInteger(memberId)) {
+      return res.status(400).json({ error: 'Membre cible requis.' });
+    }
+    const targetMember = await db('organization_members')
+      .where({ id: memberId, organization_id: req.organization.id })
+      .first();
+    if (!targetMember) {
+      return res.status(404).json({ error: 'Membre introuvable dans cette organisation.' });
+    }
+    if (targetMember.user_id === req.user.id) {
+      return res.status(400).json({ error: 'Vous êtes déjà propriétaire.' });
+    }
+
+    await db.transaction(async trx => {
+      await trx('organization_members')
+        .where({ organization_id: req.organization.id, user_id: req.user.id })
+        .update({ role: 'member' });
+      await trx('organization_members')
+        .where({ id: targetMember.id })
+        .update({ role: 'owner' });
+      await trx('organizations')
+        .where({ id: req.organization.id })
+        .update({ owner_id: targetMember.user_id, updated_at: new Date() });
+    });
+
+    res.json({ success: true, message: 'Propriété transférée.' });
+  } catch (error) {
+    console.error(error);
+    res.status(500).json({ error: 'Erreur lors du transfert de propriété.' });
+  }
+});
+
+// ────────────────────────────────────────────────────────────
+// 6. Accepter l'invitation (authentifié)
 // ────────────────────────────────────────────────────────────
 router.post('/invitations/:token/accept', authenticate, async (req: any, res: any) => {
   try {
