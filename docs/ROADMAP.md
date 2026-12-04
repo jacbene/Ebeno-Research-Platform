@@ -140,7 +140,7 @@ De nombreux chercheurs (santé, droit) font face à des exigences strictes de co
 
 ### 5.1. API Publique
 - [x] Documentation OpenAPI/Swagger interactive.
-- [ ] Authentification OAuth2 pour les intégrations tierces.
+- [x] Authentification OAuth2 Authorization Code pour les intégrations tierces.
 - [x] *Partiel* : Webhooks utilisateurs déjà en place.
 
 ### 5.2. Intégrations Tierces
