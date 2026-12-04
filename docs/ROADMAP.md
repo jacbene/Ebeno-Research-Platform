@@ -101,7 +101,7 @@ De nombreux chercheurs (santé, droit) font face à des exigences strictes de co
 - [x] Importer des références (BibTeX, RIS).
 - [x] Exporter des références au format BibTeX.
 - [x] Générer des bibliographies formatées (APA, Chicago, MLA).
-- [ ] *IA* : Suggestions de lectures pertinentes.
+- [x] *IA* : Suggestions de lectures pertinentes, avec avertissement de vérification bibliographique.
 
 ### 3.2. Outil d'Enquêtes et de Sondages
 - [x] Créateur de formulaires (texte, choix multiples, échelles).

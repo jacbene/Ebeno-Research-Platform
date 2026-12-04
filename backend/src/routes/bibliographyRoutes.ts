@@ -7,6 +7,7 @@ import {
   deleteReference,
   exportReferences,
   importReferences,
+  suggestReadings,
 } from '../controllers/bibliographyController';
 
 const router = Router();
@@ -17,5 +18,6 @@ router.put('/:referenceId', authenticate, updateReference);
 router.delete('/:referenceId', authenticate, deleteReference);
 router.get('/project/:projectId/export', authenticate, exportReferences);
 router.post('/project/:projectId/import', authenticate, importReferences);
+router.post('/project/:projectId/suggestions', authenticate, suggestReadings);
 
 export default router;

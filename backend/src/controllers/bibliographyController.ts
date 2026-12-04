@@ -1,5 +1,6 @@
 import { Request, Response } from 'express';
 import { db } from '../db/knex';
+import { chatWithOllama, isOllamaConfigured } from '../services/ollamaService';
 
 const parseAuthors = (value: unknown): string[] => {
   if (Array.isArray(value)) return value.map(String).map(v => v.trim()).filter(Boolean);
@@ -341,5 +342,105 @@ export const exportReferences = async (req: Request, res: Response) => {
     res.send(lines.join('\n\n'));
   } catch (error: any) {
     res.status(500).json({ error: error.message });
+  }
+};
+
+export const suggestReadings = async (req: Request, res: Response) => {
+  try {
+    const userId = (req as any).user?.id;
+    const { projectId } = req.params;
+    if (!await canAccessProject(projectId, userId)) {
+      return res.status(403).json({ error: 'Accès non autorisé' });
+    }
+
+    const project = await db('projects').where({ id: projectId }).first();
+    const references = await db('project_references')
+      .where({ project_id: projectId })
+      .orderBy('year', 'desc')
+      .limit(30);
+    const codeRows = await db('coded_segments')
+      .join('transcriptions', 'coded_segments.document_id', 'transcriptions.id')
+      .where('transcriptions.projectId', projectId)
+      .where('coded_segments.document_type', 'transcription')
+      .select('coded_segments.code_name')
+      .distinct();
+
+    const prompt = `Tu es un assistant bibliographique pour une recherche en sciences humaines et sociales.
+Propose des pistes de lecture pertinentes, vérifiables et clairement distinguées des références déjà présentes.
+Ne présente jamais une référence fictive. Si tu n'es pas certain d'une référence, indique "à vérifier" et propose plutôt des noms d'auteurs, concepts ou revues pertinents.
+
+Projet: ${project?.title || 'Sans titre'}
+Description: ${project?.description || 'Aucune description'}
+Codes analytiques: ${codeRows.map((row: any) => row.code_name).filter(Boolean).join(', ') || 'Aucun code'}
+Références déjà enregistrées:
+${references.map(row => `- ${parseAuthors(row.authors).join(', ')} (${row.year || 's.d.'}). ${row.title}`).join('\n') || '- Aucune référence'}
+
+Réponds uniquement avec un objet JSON valide:
+{
+  "suggestions": [
+    {
+      "title": "Titre ou thème de lecture",
+      "authors": ["Auteur ou chercheur à rechercher"],
+      "reason": "Pourquoi cette piste est pertinente",
+      "search_terms": ["termes de recherche"],
+      "status": "known" | "verify"
+    }
+  ],
+  "search_queries": ["requête bibliographique"]
+}
+
+Contraintes: 5 suggestions maximum, aucune fabrication de DOI, URL ou bibliographie complète.`;
+
+    let content = '';
+    let provider: 'ollama' | 'deepseek' = 'ollama';
+
+    if (isOllamaConfigured()) {
+      try {
+        content = await chatWithOllama(
+          [{ role: 'user', content: prompt }],
+          { jsonMode: true, temperature: 0.2 },
+        );
+      } catch {
+        content = '';
+      }
+    }
+
+    if (!content) {
+      const apiKey = process.env.DEEPSEEK_API_KEY || '';
+      if (!apiKey) {
+        return res.status(503).json({ error: 'Aucun fournisseur IA configuré pour les suggestions de lecture.' });
+      }
+      provider = 'deepseek';
+      const response = await fetch('https://api.deepseek.com/v1/chat/completions', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${apiKey}`,
+        },
+        body: JSON.stringify({
+          model: 'deepseek-chat',
+          messages: [{ role: 'user', content: prompt }],
+          temperature: 0.2,
+          response_format: { type: 'json_object' },
+        }),
+      });
+      if (!response.ok) {
+        throw new Error(`Suggestions IA indisponibles (HTTP ${response.status})`);
+      }
+      const data = await response.json() as { choices?: Array<{ message?: { content?: string } }> };
+      content = data.choices?.[0]?.message?.content || '';
+    }
+
+    const cleaned = content.trim().replace(/^```(?:json)?\s*/i, '').replace(/```\s*$/i, '');
+    const parsed = JSON.parse(cleaned);
+    res.json({
+      success: true,
+      provider,
+      suggestions: Array.isArray(parsed.suggestions) ? parsed.suggestions : [],
+      search_queries: Array.isArray(parsed.search_queries) ? parsed.search_queries : [],
+    });
+  } catch (error: any) {
+    console.error('Erreur suggestions bibliographiques:', error);
+    res.status(502).json({ error: error.message || 'Impossible de suggérer des lectures.' });
   }
 };
