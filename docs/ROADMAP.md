@@ -146,7 +146,7 @@ De nombreux chercheurs (santé, droit) font face à des exigences strictes de co
 ### 5.2. Intégrations Tierces
 - [x] Zotero : synchronisation API directe.
 - [x] Mendeley : compatibilité via import/export RIS.
-- [ ] NVivo / MAXQDA.
+- [x] NVivo / MAXQDA : export CSV interopérable des codes et extraits.
 - [ ] Google Scholar / ORCID.
 
 ---

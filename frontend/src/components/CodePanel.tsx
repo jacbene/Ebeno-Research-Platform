@@ -52,6 +52,22 @@ export const CodePanel: React.FC<CodePanelProps> = ({ projectId, onFilterChange,
     fetchCodes();
   }, [projectId, refreshTrigger]);
 
+  const exportCaqdas = async () => {
+    try {
+      const res = await api.get(`/codes/project/${projectId}/export/caqdas`, {
+        responseType: 'blob',
+      });
+      const url = URL.createObjectURL(res.data);
+      const anchor = document.createElement('a');
+      anchor.href = url;
+      anchor.download = 'ebeno-caqdas-export.csv';
+      anchor.click();
+      URL.revokeObjectURL(url);
+    } catch (err) {
+      console.error('Erreur export CAQDAS', err);
+    }
+  };
+
   if (loading) return <p style={{ fontSize: '13px', color: '#666' }}>Chargement des codes...</p>;
   
   // ✅ SÉCURITÉ
@@ -71,9 +87,19 @@ export const CodePanel: React.FC<CodePanelProps> = ({ projectId, onFilterChange,
           <h4 style={{ margin: 0, fontSize: '14px', fontWeight: 'bold', color: '#111' }}>
             🏷️ Codes du projet ({safeCodes.length})
           </h4>
-          <span style={{ fontSize: '11px', color: '#666' }}>
-            {total} segment{total > 1 ? 's' : ''}
-          </span>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+            <span style={{ fontSize: '11px', color: '#666' }}>
+              {total} segment{total > 1 ? 's' : ''}
+            </span>
+            <button
+              type="button"
+              onClick={exportCaqdas}
+              title="Export compatible NVivo / MAXQDA"
+              style={{ padding: '5px 8px', border: '1px solid #d1d5db', borderRadius: '6px', background: 'white', cursor: 'pointer', fontSize: '11px' }}
+            >
+              Export NVivo / MAXQDA
+            </button>
+          </div>
         </div>
 
         <div style={{ display: 'flex', flexWrap: 'wrap', gap: '8px' }}>

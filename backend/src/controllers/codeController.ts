@@ -122,6 +122,84 @@ export const getProjectCodes = async (req: Request, res: Response) => {
   }
 };
 
+// ✅ Export interopérable pour NVivo / MAXQDA (CSV)
+export const exportCaqdasSegments = async (req: Request, res: Response) => {
+  try {
+    const { projectId } = req.params;
+    const userId = (req as any).user?.id;
+    if (!userId) return res.status(401).json({ error: 'Non authentifié' });
+
+    const isMember = await db('project_members').where({ projectId, userId }).first();
+    if (!isMember) return res.status(403).json({ error: 'Accès non autorisé' });
+
+    const transcriptionSegments = await db('coded_segments')
+      .join('transcriptions', 'coded_segments.document_id', 'transcriptions.id')
+      .where('transcriptions.projectId', projectId)
+      .where('coded_segments.document_type', 'transcription')
+      .select(
+        'coded_segments.code_name',
+        'coded_segments.selected_text',
+        'coded_segments.start_offset',
+        'coded_segments.end_offset',
+        'coded_segments.created_at',
+        'transcriptions.title as source_title'
+      )
+      .select(db.raw("'transcription' as source_type"));
+
+    const memoSegments = await db('coded_segments')
+      .join('memos', 'coded_segments.document_id', 'memos.id')
+      .where('memos.projectId', projectId)
+      .where('coded_segments.document_type', 'memo')
+      .select(
+        'coded_segments.code_name',
+        'coded_segments.selected_text',
+        'coded_segments.start_offset',
+        'coded_segments.end_offset',
+        'coded_segments.created_at',
+        'memos.title as source_title'
+      )
+      .select(db.raw("'memo' as source_type"));
+
+    const fileSegments = await db('coded_segments')
+      .join('project_files', 'coded_segments.document_id', 'project_files.id')
+      .where('project_files.projectId', projectId)
+      .where('coded_segments.document_type', 'file')
+      .select(
+        'coded_segments.code_name',
+        'coded_segments.selected_text',
+        'coded_segments.start_offset',
+        'coded_segments.end_offset',
+        'coded_segments.created_at',
+        'project_files.fileName as source_title'
+      )
+      .select(db.raw("'file' as source_type"));
+
+    const segments = [...transcriptionSegments, ...memoSegments, ...fileSegments];
+    const escapeCsv = (value: unknown) =>
+      `"${String(value ?? '').replace(/"/g, '""').replace(/\r/g, ' ').replace(/\n/g, ' ')}"`;
+    const rows = [
+      ['source_type', 'source_title', 'code', 'selected_text', 'start_offset', 'end_offset', 'created_at'],
+      ...segments.map(segment => [
+        escapeCsv(segment.source_type),
+        escapeCsv(segment.source_title),
+        escapeCsv(segment.code_name),
+        escapeCsv(segment.selected_text),
+        escapeCsv(segment.start_offset),
+        escapeCsv(segment.end_offset),
+        escapeCsv(segment.created_at),
+      ]),
+    ];
+    const csv = rows.map(row => row.join(';')).join('\n');
+
+    res.setHeader('Content-Type', 'text/csv; charset=utf-8');
+    res.setHeader('Content-Disposition', 'attachment; filename="ebeno-caqdas-export.csv"');
+    res.send(`\ufeff${csv}`);
+  } catch (error: any) {
+    console.error('Erreur export CAQDAS:', error);
+    res.status(500).json({ error: error.message });
+  }
+};
+
 // ✅ Comparer les codes utilisés entre les différentes sources/cas du projet
 export const getInterCaseComparison = async (req: Request, res: Response) => {
   try {
