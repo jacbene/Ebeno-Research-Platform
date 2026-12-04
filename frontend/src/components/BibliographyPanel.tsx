@@ -43,6 +43,10 @@ export const BibliographyPanel: React.FC<Props> = ({ projectId }) => {
   const [searchQueries, setSearchQueries] = useState<string[]>([]);
   const [provider, setProvider] = useState('');
   const [suggestionsLoading, setSuggestionsLoading] = useState(false);
+  const [zoteroLibraryId, setZoteroLibraryId] = useState('');
+  const [zoteroApiKey, setZoteroApiKey] = useState('');
+  const [zoteroLibraryType, setZoteroLibraryType] = useState<'user' | 'group'>('user');
+  const [zoteroLoading, setZoteroLoading] = useState(false);
 
   const load = async () => {
     setLoading(true);
@@ -147,6 +151,25 @@ export const BibliographyPanel: React.FC<Props> = ({ projectId }) => {
     }
   };
 
+  const syncZotero = async () => {
+    setZoteroLoading(true);
+    setError('');
+    try {
+      const res = await api.post(`/bibliography/project/${projectId}/zotero`, {
+        libraryId: zoteroLibraryId,
+        apiKey: zoteroApiKey,
+        libraryType: zoteroLibraryType,
+      });
+      setZoteroApiKey('');
+      await load();
+      setError(`${res.data.imported} nouvelle(s) référence(s) synchronisée(s) depuis Zotero.`);
+    } catch (err: any) {
+      setError(err.response?.data?.error || 'Synchronisation Zotero impossible.');
+    } finally {
+      setZoteroLoading(false);
+    }
+  };
+
   return (
     <div style={{ display: 'grid', gap: '16px' }}>
       <form onSubmit={createReference} style={{ display: 'grid', gap: '10px', padding: '16px', background: '#f9fafb', borderRadius: '8px', border: '1px solid #e5e7eb' }}>
@@ -173,6 +196,24 @@ export const BibliographyPanel: React.FC<Props> = ({ projectId }) => {
         </div>
         <button type="submit" style={{ justifySelf: 'start', padding: '10px 16px', border: 'none', borderRadius: '6px', background: '#2563eb', color: 'white', fontWeight: 700 }}>Ajouter</button>
       </form>
+
+      <section style={{ padding: '16px', border: '1px solid #e5e7eb', borderRadius: '8px', background: '#f9fafb' }}>
+        <h3 style={{ margin: '0 0 8px' }}>Intégration Zotero / Mendeley</h3>
+        <p style={{ margin: '0 0 10px', fontSize: '12px', color: '#6b7280' }}>
+          Zotero peut être synchronisé directement avec une bibliothèque utilisateur ou de groupe. Mendeley utilise l’import/export RIS disponible ci-dessus.
+        </p>
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(160px, 1fr))', gap: '8px' }}>
+          <select value={zoteroLibraryType} onChange={e => setZoteroLibraryType(e.target.value as 'user' | 'group')} style={{ padding: '10px', border: '1px solid #d1d5db', borderRadius: '6px' }}>
+            <option value="user">Bibliothèque utilisateur Zotero</option>
+            <option value="group">Groupe Zotero</option>
+          </select>
+          <input placeholder="ID bibliothèque Zotero *" value={zoteroLibraryId} onChange={e => setZoteroLibraryId(e.target.value)} style={{ padding: '10px', border: '1px solid #d1d5db', borderRadius: '6px' }} />
+          <input type="password" placeholder="Clé API Zotero *" value={zoteroApiKey} onChange={e => setZoteroApiKey(e.target.value)} style={{ padding: '10px', border: '1px solid #d1d5db', borderRadius: '6px' }} />
+        </div>
+        <button type="button" onClick={syncZotero} disabled={zoteroLoading || !zoteroLibraryId.trim() || !zoteroApiKey.trim()} style={{ marginTop: '8px', padding: '8px 12px', border: 'none', borderRadius: '6px', background: '#cc2936', color: 'white', cursor: zoteroLoading ? 'wait' : 'pointer' }}>
+          {zoteroLoading ? 'Synchronisation...' : 'Synchroniser Zotero'}
+        </button>
+      </section>
 
       <section style={{ padding: '16px', border: '1px solid #c4b5fd', borderRadius: '8px', background: '#faf5ff' }}>
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '8px', flexWrap: 'wrap', marginBottom: '10px' }}>

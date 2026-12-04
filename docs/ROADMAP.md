@@ -144,7 +144,8 @@ De nombreux chercheurs (santé, droit) font face à des exigences strictes de co
 - [x] *Partiel* : Webhooks utilisateurs déjà en place.
 
 ### 5.2. Intégrations Tierces
-- [ ] Zotero / Mendeley.
+- [x] Zotero : synchronisation API directe.
+- [x] Mendeley : compatibilité via import/export RIS.
 - [ ] NVivo / MAXQDA.
 - [ ] Google Scholar / ORCID.
 

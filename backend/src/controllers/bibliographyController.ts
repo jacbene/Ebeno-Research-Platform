@@ -444,3 +444,99 @@ Contraintes: 5 suggestions maximum, aucune fabrication de DOI, URL ou bibliograp
     res.status(502).json({ error: error.message || 'Impossible de suggérer des lectures.' });
   }
 };
+
+export const syncZotero = async (req: Request, res: Response) => {
+  try {
+    const userId = (req as any).user?.id;
+    const { projectId } = req.params;
+    if (!await canAccessProject(projectId, userId)) {
+      return res.status(403).json({ error: 'Accès non autorisé' });
+    }
+
+    const libraryId = String(req.body.libraryId || '').trim();
+    const apiKey = String(req.body.apiKey || '').trim();
+    const libraryType = req.body.libraryType === 'group' ? 'group' : 'user';
+    if (!libraryId || !apiKey) {
+      return res.status(400).json({ error: 'Identifiant de bibliothèque et clé API Zotero requis' });
+    }
+
+    const url = new URL(`https://api.zotero.org/${libraryType}s/${encodeURIComponent(libraryId)}/items`);
+    url.searchParams.set('format', 'json');
+    url.searchParams.set('limit', '100');
+    url.searchParams.set('include', 'data');
+
+    const response = await fetch(url, {
+      headers: {
+        'Zotero-API-Key': apiKey,
+        'Zotero-API-Version': '3',
+      },
+    });
+    if (!response.ok) {
+      const detail = await response.text();
+      throw new Error(`Zotero API ${response.status}: ${detail.slice(0, 200)}`);
+    }
+
+    const items = await response.json() as Array<any>;
+    const existing = await db('project_references').where({ project_id: projectId });
+    const existingTitles = new Set(
+      existing.map(row => String(row.title || '').trim().toLowerCase()).filter(Boolean)
+    );
+    const existingDois = new Set(
+      existing.map(row => String(row.doi || '').trim().toLowerCase()).filter(Boolean)
+    );
+
+    const rows: any[] = [];
+    for (const item of items) {
+      const data = item.data || item;
+      if (!data.title || ['note', 'attachment'].includes(data.itemType)) continue;
+      const title = String(data.title).trim();
+      const doi = String(data.DOI || '').trim();
+      if (existingTitles.has(title.toLowerCase()) || (doi && existingDois.has(doi.toLowerCase()))) continue;
+
+      const creators = Array.isArray(data.creators)
+        ? data.creators
+            .filter((creator: any) => creator.creatorType === 'author' || creator.creatorType === 'editor')
+            .map((creator: any) => [creator.lastName, creator.firstName].filter(Boolean).join(', '))
+            .filter(Boolean)
+        : [];
+      const year = data.date ? Number(String(data.date).match(/\b(18|19|20|21)\d{2}\b/)?.[0]) || null : null;
+      const referenceType =
+        data.itemType === 'book' ? 'BOOK'
+          : data.itemType === 'bookSection' ? 'CHAPTER'
+            : data.itemType === 'thesis' ? 'THESIS'
+              : data.itemType === 'conferencePaper' ? 'CONFERENCE'
+                : data.itemType === 'report' ? 'REPORT'
+                  : data.itemType === 'webpage' ? 'WEBPAGE'
+                    : 'ARTICLE';
+
+      const row = {
+        id: `${Date.now()}-${Math.random().toString(36).slice(2, 10)}`,
+        project_id: projectId,
+        user_id: userId,
+        title,
+        authors: JSON.stringify(creators.length ? creators : ['Auteur inconnu']),
+        year,
+        reference_type: referenceType,
+        journal: data.publicationTitle || data.bookTitle || null,
+        publisher: data.publisher || null,
+        volume: data.volume || null,
+        issue: data.issue || null,
+        pages: data.pages || null,
+        abstract: data.abstractNote || null,
+        doi: doi || null,
+        isbn: data.ISBN || null,
+        url: data.url || null,
+        citation_key: data.citationKey || data.key || null,
+      };
+      rows.push(row);
+      existingTitles.add(title.toLowerCase());
+      if (doi) existingDois.add(doi.toLowerCase());
+    }
+
+    if (rows.length) await db('project_references').insert(rows);
+    res.json({ success: true, imported: rows.length, total_seen: items.length });
+  } catch (error: any) {
+    console.error('Erreur synchronisation Zotero:', error);
+    res.status(502).json({ error: error.message || 'Synchronisation Zotero impossible.' });
+  }
+};
