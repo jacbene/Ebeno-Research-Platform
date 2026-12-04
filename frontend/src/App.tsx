@@ -54,6 +54,8 @@ const RefundPolicy = lazy(() => import('./pages/legal/RefundPolicy'));
 const ContactPage = lazy(() => import('./pages/ContactPage'));
 const LandingPage = lazy(() => import('./pages/LandingPage'));
 const AcceptInvitationPage = lazy(() => import('./pages/AcceptInvitationPage'));
+const SurveyResponsePage = lazy(() => import('./pages/SurveyResponsePage'));
+const FieldDataPage = lazy(() => import('./pages/FieldDataPage'));
 
 // ============================================================
 // LOADER
@@ -389,6 +391,7 @@ return (
       <Route path="/refunds" element={<RefundPolicy />} />
       <Route path="/contact" element={<ContactPage />} />
 			<Route path="/join-org" element={<AcceptInvitationPage />} />
+			<Route path="/survey/:shareLink" element={<SurveyResponsePage />} />
 
 			{/* ✅ LANDING PUBLIQUE (visible uniquement si non connecté) */}
 			<Route path="/" element={
@@ -456,6 +459,7 @@ return (
           <Route path="/settings" element={<SettingsPage />} />
           <Route path="/analytics" element={<AnalyticsPage />} />
           <Route path="/project/:id" element={<ProjectDetail />} />
+          <Route path="/projects/:projectId/field-data" element={<FieldDataPage />} />
           
           {/* Catch-all UNIQUEMENT pour les routes standard */}
           <Route path="*" element={<Navigate to="/" replace />} />

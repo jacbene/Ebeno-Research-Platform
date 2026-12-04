@@ -169,7 +169,43 @@ router.get('/invitations/:token', async (req: any, res: any) => {
 });
 
 // ────────────────────────────────────────────────────────────
-// 4. Accepter l'invitation (authentifié)
+// 4. Retirer un membre ou annuler une invitation
+// ────────────────────────────────────────────────────────────
+router.delete('/members/:memberId', authenticate, requireOrgOwner, async (req: any, res: any) => {
+  try {
+    const member = await db('organization_members')
+      .where({ id: req.params.memberId, organization_id: req.organization.id })
+      .first();
+
+    if (!member) return res.status(404).json({ error: 'Membre introuvable.' });
+    if (member.user_id === req.user.id) {
+      return res.status(400).json({ error: 'Le propriétaire ne peut pas se retirer lui-même.' });
+    }
+
+    await db('organization_members').where({ id: member.id }).delete();
+    res.json({ success: true, message: 'Membre retiré.' });
+  } catch (error) {
+    console.error(error);
+    res.status(500).json({ error: 'Erreur lors du retrait du membre.' });
+  }
+});
+
+router.delete('/invitations/:invitationId', authenticate, requireOrgOwner, async (req: any, res: any) => {
+  try {
+    const deleted = await db('organization_invitations')
+      .where({ id: req.params.invitationId, organization_id: req.organization.id, status: 'pending' })
+      .delete();
+
+    if (!deleted) return res.status(404).json({ error: 'Invitation introuvable.' });
+    res.json({ success: true, message: 'Invitation annulée.' });
+  } catch (error) {
+    console.error(error);
+    res.status(500).json({ error: "Erreur lors de l'annulation de l'invitation." });
+  }
+});
+
+// ────────────────────────────────────────────────────────────
+// 5. Accepter l'invitation (authentifié)
 // ────────────────────────────────────────────────────────────
 router.post('/invitations/:token/accept', authenticate, async (req: any, res: any) => {
   try {

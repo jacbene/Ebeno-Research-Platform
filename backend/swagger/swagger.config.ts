@@ -237,6 +237,79 @@ Toutes les réponses sont au format JSON avec la structure suivante:
         }
       }
     },
+    paths: {
+      '/health': {
+        get: {
+          tags: ['Santé'],
+          summary: 'Vérifier l’état de l’API',
+          responses: {
+            '200': { description: 'API opérationnelle' }
+          }
+        }
+      },
+      '/auth/login': {
+        post: {
+          tags: ['Authentification'],
+          summary: 'Se connecter',
+          security: [],
+          requestBody: {
+            required: true,
+            content: {
+              'application/json': {
+                schema: {
+                  type: 'object',
+                  required: ['email', 'password'],
+                  properties: {
+                    email: { type: 'string', format: 'email' },
+                    password: { type: 'string', format: 'password' }
+                  }
+                }
+              }
+            }
+          },
+          responses: {
+            '200': { description: 'Authentification réussie' },
+            '401': { $ref: '#/components/responses/Unauthorized' }
+          }
+        }
+      },
+      '/projects': {
+        get: {
+          tags: ['Projets'],
+          summary: 'Lister les projets accessibles',
+          responses: {
+            '200': { description: 'Liste des projets' },
+            '401': { $ref: '#/components/responses/Unauthorized' }
+          }
+        }
+      },
+      '/bibliography/project/{projectId}': {
+        get: {
+          tags: ['Bibliographie'],
+          summary: 'Lister les références d’un projet',
+          parameters: [
+            { name: 'projectId', in: 'path', required: true, schema: { type: 'string' } }
+          ],
+          responses: {
+            '200': { description: 'Références du projet' },
+            '403': { $ref: '#/components/responses/Forbidden' }
+          }
+        }
+      },
+      '/surveys/project/{projectId}': {
+        get: {
+          tags: ['Enquêtes'],
+          summary: 'Lister les sondages d’un projet',
+          parameters: [
+            { name: 'projectId', in: 'path', required: true, schema: { type: 'string' } }
+          ],
+          responses: {
+            '200': { description: 'Sondages du projet' },
+            '403': { $ref: '#/components/responses/Forbidden' }
+          }
+        }
+      }
+    },
     security: [
       {
         BearerAuth: []

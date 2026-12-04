@@ -35,6 +35,10 @@ import { CodePanel } from '../components/CodePanel'; // ✅ NOUVEL IMPORT
 import { ThemeAnalysisPanel } from '../components/ThemeAnalysisPanel';
 import { CooccurrencePanel } from '../components/CooccurrencePanel';
 import { ThematicAnalysisPanel } from '../components/ThematicAnalysisPanel';
+import { BibliographyPanel } from '../components/BibliographyPanel';
+import { SurveyPanel } from '../components/SurveyPanel';
+import { PeerReviewPanel } from '../components/PeerReviewPanel';
+import { WritingAssistantPanel } from '../components/WritingAssistantPanel';
 
 // ✅ ErrorBoundary local pour isoler les composants qui plantent
 class LocalErrorBoundary extends React.Component<
@@ -214,7 +218,7 @@ const ProjectDetail: React.FC = () => {
   const [trashedTranscriptions, setTrashedTranscriptions] = useState<ContentItem[]>([]);
   const [textDocuments, setTextDocuments] = useState<ContentItem[]>([]);
   const [loading, setLoading] = useState(true);
-  const [activeTab, setActiveTab] = useState<'audio' | 'transcriptions' | 'memos' | 'analysis' | 'members' | 'documents' | 'activity' | 'trash' | 'presence'>('audio');
+  const [activeTab, setActiveTab] = useState<'audio' | 'transcriptions' | 'memos' | 'analysis' | 'bibliography' | 'surveys' | 'peer-review' | 'writing' | 'members' | 'documents' | 'activity' | 'trash' | 'presence'>('audio');
   const [analysisData, setAnalysisData] = useState<any>(null);
   const [analysisLoading, setAnalysisLoading] = useState(false);
   const [sortBy, setSortBy] = useState<'name' | 'date' | 'size' | 'type'>('date');
@@ -696,6 +700,10 @@ const [codeRefresh, setCodeRefresh] = useState(0);
     { key: 'transcriptions', label: `🎙️ Transcriptions IA (${transcriptions.filter(t => t.status === 'COMPLETED' && t.transcriptText).length})` },
     { key: 'memos', label: t('projectDetail.tabs.memos', { count: memos.length }) },
     { key: 'analysis', label: t('projectDetail.tabs.analysis') },
+    { key: 'bibliography', label: '📚 Bibliographie' },
+    { key: 'surveys', label: '📝 Sondages' },
+    { key: 'peer-review', label: '🔍 Relecture par les pairs' },
+    { key: 'writing', label: '✍️ Rédaction scientifique' },
     { key: 'members', label: t('projectDetail.tabs.members') },
     { key: 'documents', label: t('projectDetail.tabs.documents', { count: totalDocuments }) },
     { key: 'activity', label: t('projectDetail.tabs.activity', { count: activities.length }) },
@@ -1105,6 +1113,7 @@ const [codeRefresh, setCodeRefresh] = useState(0);
   documentType="transcription"
   filterCodeName={activeCodeFilter}
   onCodeAdded={() => setCodeRefresh(prev => prev + 1)}
+  onCodeRemoved={() => setCodeRefresh(prev => prev + 1)}
 />
                         </div>
 
@@ -1263,7 +1272,7 @@ const [codeRefresh, setCodeRefresh] = useState(0);
       <CooccurrencePanel projectId={encodedId} refreshTrigger={codeRefresh} />
     </div>
      <div style={{ marginBottom: '24px', paddingBottom: '24px', borderBottom: `1px solid ${colors.gray[200]}` }}>
-      <ThematicAnalysisPanel projectId={encodedId} />
+      <ThematicAnalysisPanel projectId={encodedId} refreshTrigger={codeRefresh} />
     </div>
             
             {analysisLoading ? (
@@ -1319,6 +1328,30 @@ const [codeRefresh, setCodeRefresh] = useState(0);
                 </Button>
               </div>
             )}
+          </Card>
+        )}
+
+        {activeTab === 'bibliography' && (
+          <Card title="📚 Bibliographie">
+            <BibliographyPanel projectId={encodedId} />
+          </Card>
+        )}
+
+        {activeTab === 'surveys' && (
+          <Card title="📝 Sondages">
+            <SurveyPanel projectId={encodedId} />
+          </Card>
+        )}
+
+        {activeTab === 'peer-review' && (
+          <Card title="🔍 Évaluation par les pairs">
+            <PeerReviewPanel projectId={encodedId} />
+          </Card>
+        )}
+
+        {activeTab === 'writing' && (
+          <Card title="✍️ Assistant à la rédaction scientifique">
+            <WritingAssistantPanel />
           </Card>
         )}
 

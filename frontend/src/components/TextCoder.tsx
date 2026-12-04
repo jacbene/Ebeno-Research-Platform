@@ -18,6 +18,7 @@ interface TextCoderProps {
   documentType: 'transcription' | 'memo' | 'file';
   filterCodeName?: string | null;
   onCodeAdded?: () => void;
+  onCodeRemoved?: () => void;
 }
 
 export const TextCoder: React.FC<TextCoderProps> = ({ 
@@ -25,7 +26,8 @@ export const TextCoder: React.FC<TextCoderProps> = ({
   documentId, 
   documentType, 
   filterCodeName = null, 
-  onCodeAdded 
+  onCodeAdded,
+  onCodeRemoved
 }) => {
   const [segments, setSegments] = useState<Segment[]>([]);
   const [selection, setSelection] = useState<{ start: number; end: number; text: string } | null>(null);
@@ -131,6 +133,7 @@ export const TextCoder: React.FC<TextCoderProps> = ({
       await api.delete(`/codes/segments/${segmentId}`);
       setSegments(segments.filter(s => s.id !== segmentId));
       toast.addToast({ type: 'success', title: 'Code supprimé' });
+      if (onCodeRemoved) onCodeRemoved();
     } catch (err) {
       toast.addToast({ type: 'error', title: 'Erreur lors de la suppression' });
     }

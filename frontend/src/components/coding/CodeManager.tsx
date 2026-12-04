@@ -198,6 +198,21 @@ const confirmDeleteCode = async () => {
                     <span className="text-sm text-gray-600">{editForm.color}</span>
                   </div>
                 </div>
+                <div>
+                  <label className="block text-sm font-medium text-gray-700 mb-1">
+                    Code parent
+                  </label>
+                  <select
+                    value={editForm.parentId}
+                    onChange={(e) => setEditForm(prev => ({ ...prev, parentId: e.target.value }))}
+                    className="w-full px-3 py-2 border border-gray-300 rounded-lg"
+                  >
+                    <option value="">Aucun (code racine)</option>
+                    {codes.filter(candidate => candidate.id !== code.id).map(candidate => (
+                      <option key={candidate.id} value={candidate.id}>{candidate.name}</option>
+                    ))}
+                  </select>
+                </div>
                 <div className="flex space-x-2">
                   <button
                     onClick={() => handleUpdateCode(code.id)}

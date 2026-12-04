@@ -44,9 +44,9 @@ L'objectif est de transformer Ebeno en un logiciel d'aide à l'analyse qualitati
 
 ### 1.1. Module de Codage (Coding)
 - [x] *Partiel* : Banque de codes suggérés par l'IA (`suggested_codes`).
-- [ ] *À faire* : **Surlignage interactif** (sélectionner un segment de texte et lui attribuer un code).
-- [ ] *À faire* : Hiérarchie de codes (parents/enfants).
-- [ ] *À faire* : Visualisation de tous les extraits associés à un code.
+- [x] **Surlignage interactif** (sélectionner un segment de texte et lui attribuer un code).
+- [x] Hiérarchie de codes (parents/enfants).
+- [x] Visualisation de tous les extraits associés à un code.
 
 ### 1.2. Mémos Analytiques
 - [x] Création, édition et suppression de mémos liés au projet.
@@ -55,13 +55,14 @@ L'objectif est de transformer Ebeno en un logiciel d'aide à l'analyse qualitati
 
 ### 1.3. Visualisations de Données Qualitatives
 - [x] Nuage de mots (WordCloud) et Top Keywords (via l'onglet Analyse).
-- [ ] *À faire* : Graphiques de fréquence des codes.
+- [x] Graphiques de fréquence des codes (barres proportionnelles).
 - [ ] *À faire* : Matrices de co-occurrence des codes.
 
 ### 1.4. Analyse Assistée par IA
 - [x] Résumés analytiques et extraction d'entités.
 - [x] Analyse de sentiment.
-- [ ] *À faire* : Analyse thématique automatique complète et comparaison inter-cas.
+- [x] Analyse thématique automatique complète.
+- [x] Comparaison inter-cas par fréquence de codes.
 
 ---
 
@@ -88,28 +89,32 @@ De nombreux chercheurs (santé, droit) font face à des exigences strictes de co
 
 ### Préparation technique
 - [x] L'architecture utilise déjà une cascade de fournisseurs dans `chatService.ts` et `summaryService.ts`.
-- [ ] *À faire* : Ajouter le fournisseur `ollama` en fonction de la variable `OLLAMA_URL`.
+- [x] Fournisseur Ollama configurable via `OLLAMA_URL`, avec fallback cloud.
+- [x] Endpoint de santé Ollama disponible sur `/api/health/ollama`.
 
 ---
 
 ## Phase 3 : Gestion Intégrée des Données de Recherche
 
 ### 3.1. Gestion Bibliographique
-- [ ] Ajouter manuellement des références (articles, livres).
-- [ ] Importer des références (BibTeX, RIS).
-- [ ] Générer des bibliographies formatées (APA, Chicago, MLA).
+- [x] Ajouter manuellement des références (articles, livres).
+- [x] Importer des références (BibTeX, RIS).
+- [x] Exporter des références au format BibTeX.
+- [x] Générer des bibliographies formatées (APA, Chicago, MLA).
 - [ ] *IA* : Suggestions de lectures pertinentes.
 
 ### 3.2. Outil d'Enquêtes et de Sondages
-- [ ] Créateur de formulaires (questions multiples, échelles).
-- [ ] Partage public via lien.
-- [ ] Collecte et visualisation des réponses.
-- [ ] *IA* : Analyse automatique des résultats.
+- [x] Créateur de formulaires (texte, choix multiples, échelles).
+- [x] Partage public via lien.
+- [x] Collecte et visualisation des réponses.
+- [x] Export PDF des formulaires vierges et impression.
+- [x] Mode entretien oral associé à une transcription.
+- [x] *IA* : Analyse automatique des résultats.
 
 ### 3.3. Gestion de Données de Terrain
-- [ ] Carnet de terrain numérique.
-- [ ] Géolocalisation des observations.
-- [ ] Synchronisation mobile.
+- [x] Carnet de terrain numérique.
+- [x] Géolocalisation des observations.
+- [x] Synchronisation hors ligne différée.
 
 ---
 
@@ -120,20 +125,21 @@ De nombreux chercheurs (santé, droit) font face à des exigences strictes de co
 - [ ] *À faire* : Édition simultanée (Google Docs-like) sur les mémos et documents.
 
 ### 4.2. Module d'Évaluation par les Pairs (Peer Review)
-- [ ] Soumission de brouillons pour relecture interne.
-- [ ] Système d'annotations et gestion de versions.
+- [x] Soumission de brouillons pour relecture interne.
+- [x] Assignation de relecteurs membres du projet.
+- [x] Décisions, commentaires et suivi des avis.
 
 ### 4.3. Assistant à la Rédaction Scientifique
-- [ ] Templates de sections d'articles.
-- [ ] Vérificateur de conventions académiques.
-- [ ] *IA* : Génération de résumés et abstracts.
+- [x] Templates de sections d'articles.
+- [x] Vérificateur de conventions académiques.
+- [x] *IA* : Génération de résumés et abstracts.
 
 ---
 
 ## Phase 5 : Extensions et Intégrations
 
 ### 5.1. API Publique
-- [ ] Documentation OpenAPI/Swagger.
+- [x] Documentation OpenAPI/Swagger interactive.
 - [ ] Authentification OAuth2 pour les intégrations tierces.
 - [x] *Partiel* : Webhooks utilisateurs déjà en place.
 

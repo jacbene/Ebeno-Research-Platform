@@ -6,9 +6,14 @@ import { generateThematicAnalysis } from '../services/thematicAnalysisService';
 // ✅ Récupérer tous les segments codés d'un document
 export const getCodedSegments = async (req: Request, res: Response) => {
   try {
+    const userId = (req as any).user?.id;
     const { documentId, documentType } = req.params;
+    if (!userId) return res.status(401).json({ error: 'Non authentifié' });
+    if (!['transcription', 'memo', 'file'].includes(documentType)) {
+      return res.status(400).json({ error: 'Type de document invalide' });
+    }
     const segments = await db('coded_segments')
-      .where({ document_id: documentId, document_type: documentType })
+      .where({ document_id: documentId, document_type: documentType, user_id: userId })
       .orderBy('start_offset', 'asc');
     return res.json({ success: true, segments });
   } catch (error: any) {
@@ -23,6 +28,20 @@ export const addCodedSegment = async (req: Request, res: Response) => {
     const { documentId, documentType, codeName, color, startOffset, endOffset, selectedText } = req.body;
 
     if (!userId) return res.status(401).json({ error: 'Non authentifié' });
+    if (!['transcription', 'memo', 'file'].includes(documentType)) {
+      return res.status(400).json({ error: 'Type de document invalide' });
+    }
+    if (!documentId || !codeName?.trim()) {
+      return res.status(400).json({ error: 'Document et nom du code requis' });
+    }
+    const start = Number(startOffset);
+    const end = Number(endOffset);
+    if (!Number.isInteger(start) || !Number.isInteger(end) || start < 0 || end <= start) {
+      return res.status(400).json({ error: 'Positions du segment invalides' });
+    }
+    if (!selectedText?.trim()) {
+      return res.status(400).json({ error: 'Texte sélectionné requis' });
+    }
 
     const id = Date.now().toString();
     await db('coded_segments').insert({
@@ -30,11 +49,11 @@ export const addCodedSegment = async (req: Request, res: Response) => {
       document_id: documentId,
       document_type: documentType,
       user_id: userId,
-      code_name: codeName,
+      code_name: codeName.trim(),
       color: color || '#4A6CF7',
-      start_offset: startOffset,
-      end_offset: endOffset,
-      selected_text: selectedText,
+      start_offset: start,
+      end_offset: end,
+      selected_text: selectedText.trim(),
     });
 
     return res.status(201).json({ success: true, id });
@@ -80,7 +99,8 @@ export const getProjectCodes = async (req: Request, res: Response) => {
         'coded_segments.document_id',
         'coded_segments.start_offset',
         'coded_segments.end_offset',
-        'coded_segments.selected_text'
+        'coded_segments.selected_text',
+        'transcriptions.title as source_title'
       );
 
     // Agréger par nom de code
@@ -98,6 +118,61 @@ export const getProjectCodes = async (req: Request, res: Response) => {
     return res.json({ success: true, codes });
   } catch (error: any) {
     console.error('Erreur getProjectCodes:', error);
+    return res.status(500).json({ error: error.message });
+  }
+};
+
+// ✅ Comparer les codes utilisés entre les différentes sources/cas du projet
+export const getInterCaseComparison = async (req: Request, res: Response) => {
+  try {
+    const { projectId } = req.params;
+    const userId = (req as any).user?.id;
+    if (!userId) return res.status(401).json({ error: 'Non authentifié' });
+
+    const isMember = await db('project_members').where({ projectId, userId }).first();
+    if (!isMember) return res.status(403).json({ error: 'Accès non autorisé' });
+
+    const cases = await db('coded_segments')
+      .join('transcriptions', 'coded_segments.document_id', 'transcriptions.id')
+      .where('transcriptions.projectId', projectId)
+      .where('coded_segments.document_type', 'transcription')
+      .select(
+        'coded_segments.code_name',
+        'coded_segments.document_id',
+        'transcriptions.title as case_title',
+        'transcriptions.createdAt as case_created_at'
+      );
+
+    const codeSet = new Set<string>();
+    const caseMap = new Map<string, {
+      id: string;
+      title: string;
+      createdAt: unknown;
+      counts: Record<string, number>;
+    }>();
+
+    cases.forEach((row) => {
+      codeSet.add(row.code_name);
+      if (!caseMap.has(row.document_id)) {
+        caseMap.set(row.document_id, {
+          id: row.document_id,
+          title: row.case_title || 'Source sans titre',
+          createdAt: row.case_created_at,
+          counts: {},
+        });
+      }
+      const sourceCase = caseMap.get(row.document_id)!;
+      sourceCase.counts[row.code_name] = (sourceCase.counts[row.code_name] || 0) + 1;
+    });
+
+    const codes = Array.from(codeSet).sort((a, b) => a.localeCompare(b));
+    const comparison = Array.from(caseMap.values()).sort((a, b) =>
+      String(a.title).localeCompare(String(b.title))
+    );
+
+    return res.json({ success: true, codes, cases: comparison });
+  } catch (error: any) {
+    console.error('Erreur getInterCaseComparison:', error);
     return res.status(500).json({ error: error.message });
   }
 };

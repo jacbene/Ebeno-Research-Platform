@@ -2,7 +2,9 @@
 import { logger } from '../utils/logger';
 
 // backend/src/services/ollamaService.ts — LIGNE 4-5
-const OLLAMA_URL = process.env.OLLAMA_URL || process.env.OLLAMA_BASE_URL || '';
+const configuredOllamaUrl =
+  process.env.OLLAMA_URL || process.env.OLLAMA_BASE_URL || '';
+const OLLAMA_URL = configuredOllamaUrl.trim().replace(/\/+$/, '');
 const OLLAMA_MODEL = process.env.OLLAMA_MODEL || 'llama3.1';
 const OLLAMA_TIMEOUT_MS = 120_000; // 2 minutes (les modèles locaux sont lents)
 
@@ -25,6 +27,12 @@ interface OllamaChatResponse {
 export const isOllamaConfigured = (): boolean => {
   return !!OLLAMA_URL;
 };
+
+export const getOllamaStatus = () => ({
+  configured: isOllamaConfigured(),
+  model: OLLAMA_MODEL,
+  urlConfigured: !!OLLAMA_URL,
+});
 
 /**
  * Test rapide de disponibilité d'Ollama

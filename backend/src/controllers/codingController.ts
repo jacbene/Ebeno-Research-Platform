@@ -44,13 +44,22 @@ export const createCode = async (req: Request, res: Response) => {
   try {
     const userId = (req as any).user?.id;
     const { projectId } = req.params;
-    const { name, description, color } = req.body;
+    const { name, description, color, parentId } = req.body;
 
     if (!projectId) {
       return res.status(400).json({ error: 'projectId est requis' });
     }
     if (!name || name.trim().length < 2) {
       return res.status(400).json({ error: 'Le nom du code est requis (2 caractères min)' });
+    }
+
+    if (parentId) {
+      const parent = await db('codes')
+        .where({ id: parentId, projectId, userId })
+        .first();
+      if (!parent) {
+        return res.status(400).json({ error: 'Le code parent est invalide' });
+      }
     }
 
     // Vérifier si le code existe déjà dans le projet
@@ -68,6 +77,7 @@ export const createCode = async (req: Request, res: Response) => {
       name: name.trim(),
       description: description?.trim() || '',
       color: color || '#4A6CF7',
+      parentId: parentId || null,
       projectId,
       userId,
       createdAt: new Date().toISOString(),
@@ -88,7 +98,7 @@ export const updateCode = async (req: Request, res: Response) => {
   try {
     const userId = (req as any).user?.id;
     const { projectId, codeId } = req.params;
-    const { name, description, color } = req.body;
+    const { name, description, color, parentId } = req.body;
 
     const code = await db('codes')
       .where({ id: codeId, projectId, userId })
@@ -102,6 +112,32 @@ export const updateCode = async (req: Request, res: Response) => {
     if (name !== undefined) updates.name = name.trim();
     if (description !== undefined) updates.description = description.trim();
     if (color !== undefined) updates.color = color;
+    if (parentId !== undefined) {
+      if (parentId === codeId) {
+        return res.status(400).json({ error: 'Un code ne peut pas être son propre parent' });
+      }
+      if (parentId) {
+        const parent = await db('codes')
+          .where({ id: parentId, projectId, userId })
+          .first();
+        if (!parent) {
+          return res.status(400).json({ error: 'Le code parent est invalide' });
+        }
+
+        let currentParentId = parent.parentId;
+        const visited = new Set<string>([codeId]);
+        while (currentParentId) {
+          if (visited.has(currentParentId)) {
+            return res.status(400).json({ error: 'Une boucle dans la hiérarchie est interdite' });
+          }
+          visited.add(currentParentId);
+          const ancestor = await db('codes').where({ id: currentParentId, projectId, userId }).first();
+          if (!ancestor) break;
+          currentParentId = ancestor.parentId;
+        }
+      }
+      updates.parentId = parentId || null;
+    }
     updates.updatedAt = new Date().toISOString();
 
     await db('codes')

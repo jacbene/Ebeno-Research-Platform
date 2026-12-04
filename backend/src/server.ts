@@ -25,6 +25,8 @@ import { auditLogger } from './middleware/auditLogger';
 import { startCleanupCron } from './services/cleanupService';
 import { verifyEmailConnection } from './services/emailService';
 import { startAuditPurgeCron } from './services/auditPurgeService';
+import swaggerUi from 'swagger-ui-express';
+import { swaggerSpec, swaggerUiOptions } from './swagger/swagger.config';
 
 // ✅ Chantier D — CSP stricte
 import { cspOptions, cspOptionsDev } from './config/csp';
@@ -60,6 +62,11 @@ import webhookRoutes from './routes/webhookRoutes';
 import chatRoutes from './routes/chatRoutes';
 import organizationRoutes from './routes/organizationRoutes';
 import paymentRoutes from './routes/paymentRoutes';
+import bibliographyRoutes from './routes/bibliographyRoutes';
+import surveyRoutes from './routes/surveyRoutes';
+import fieldDataRoutes from './routes/fieldDataRoutes';
+import peerReviewRoutes from './routes/peerReviewRoutes';
+import writingAssistantRoutes from './routes/writingAssistantRoutes';
 
 // Socket + DB + Services
 import { CollaborationSocketHandler } from './sockets/collaborationSocket';
@@ -280,6 +287,11 @@ app.use('/api/projects/:projectId/files', fileRoutes);
 app.use('/api/summaries', summaryRoutes);
 app.use('/api/entities', entityRoutes);
 app.use('/api/codes', codeRoutes);
+app.use('/api/bibliography', bibliographyRoutes);
+app.use('/api/surveys', surveyRoutes);
+app.use('/api/field-data', fieldDataRoutes);
+app.use('/api/peer-reviews', peerReviewRoutes);
+app.use('/api/writing', writingAssistantRoutes);
 app.use('/api/activity', activityRoutes);
 app.use('/api/search', searchRoutes);
 app.use('/api/stats', statsRoutes);
@@ -296,6 +308,20 @@ app.use('/api/payments', paymentRoutes);
 // ============================================================
 // ROUTES UTILITAIRES
 // ============================================================
+
+const publicSwaggerSpec = {
+  ...swaggerSpec,
+  servers: [
+    { url: '/api', description: 'API courante' },
+  ],
+  security: [{ BearerAuth: [] }],
+};
+
+app.get('/api/openapi.json', (_req, res) => {
+  res.setHeader('Cache-Control', 'no-store');
+  res.json(publicSwaggerSpec);
+});
+app.use('/api/docs', swaggerUi.serve, swaggerUi.setup(publicSwaggerSpec, swaggerUiOptions));
 
 app.get('/', (req, res) => {
   res.json({

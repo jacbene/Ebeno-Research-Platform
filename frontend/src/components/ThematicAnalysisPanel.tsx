@@ -1,5 +1,5 @@
 // frontend/src/components/ThematicAnalysisPanel.tsx
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { api } from '../services/api';
 import { useToast } from '../context/ToastContext';
 
@@ -12,13 +12,41 @@ interface Theme {
 
 interface ThematicAnalysisPanelProps {
   projectId: string;
+  refreshTrigger?: number;
 }
 
-export const ThematicAnalysisPanel: React.FC<ThematicAnalysisPanelProps> = ({ projectId }) => {
+interface InterCase {
+  id: string;
+  title: string;
+  createdAt: unknown;
+  counts: Record<string, number>;
+}
+
+export const ThematicAnalysisPanel: React.FC<ThematicAnalysisPanelProps> = ({ projectId, refreshTrigger = 0 }) => {
   const [themes, setThemes] = useState<Theme[]>([]);
   const [loading, setLoading] = useState(false);
   const [hasGenerated, setHasGenerated] = useState(false);
+  const [caseCodes, setCaseCodes] = useState<string[]>([]);
+  const [cases, setCases] = useState<InterCase[]>([]);
+  const [casesLoading, setCasesLoading] = useState(true);
   const toast = useToast();
+
+  useEffect(() => {
+    const fetchComparison = async () => {
+      setCasesLoading(true);
+      try {
+        const res = await api.get(`/codes/cases/${projectId}`);
+        setCaseCodes(Array.isArray(res.data.codes) ? res.data.codes : []);
+        setCases(Array.isArray(res.data.cases) ? res.data.cases : []);
+      } catch (err) {
+        setCaseCodes([]);
+        setCases([]);
+      } finally {
+        setCasesLoading(false);
+      }
+    };
+    fetchComparison();
+  }, [projectId, refreshTrigger]);
 
   const handleGenerate = async () => {
     setLoading(true);
@@ -158,6 +186,43 @@ export const ThematicAnalysisPanel: React.FC<ThematicAnalysisPanelProps> = ({ pr
           <p style={{ margin: 0 }}>Cliquez sur "Générer les thèmes" pour que l'IA analyse vos codes.</p>
         </div>
       )}
+
+      <div style={{ marginTop: '24px', paddingTop: '20px', borderTop: '1px solid #e5e7eb' }}>
+        <h3 style={{ margin: '0 0 6px 0', fontSize: '16px', color: '#111' }}>Comparaison inter-cas</h3>
+        <p style={{ margin: '0 0 12px 0', fontSize: '12px', color: '#666' }}>
+          Nombre de segments codés par source. Ce tableau décrit les données observées ; il ne constitue pas une conclusion scientifique automatique.
+        </p>
+        {casesLoading ? (
+          <p style={{ fontSize: '13px', color: '#666' }}>Chargement de la comparaison...</p>
+        ) : cases.length === 0 || caseCodes.length === 0 ? (
+          <p style={{ fontSize: '13px', color: '#666' }}>Coder les segments de plusieurs sources pour comparer les cas.</p>
+        ) : (
+          <div style={{ overflowX: 'auto' }}>
+            <table style={{ width: '100%', borderCollapse: 'collapse', minWidth: '520px' }}>
+              <thead>
+                <tr>
+                  <th style={{ padding: '8px', border: '1px solid #e5e7eb', background: '#f9fafb', textAlign: 'left', fontSize: '12px' }}>Source</th>
+                  {caseCodes.map(code => (
+                    <th key={code} style={{ padding: '8px', border: '1px solid #e5e7eb', background: '#f9fafb', textAlign: 'center', fontSize: '12px' }}>{code}</th>
+                  ))}
+                </tr>
+              </thead>
+              <tbody>
+                {cases.map(sourceCase => (
+                  <tr key={sourceCase.id}>
+                    <td style={{ padding: '8px', border: '1px solid #e5e7eb', fontSize: '12px', fontWeight: 600 }}>{sourceCase.title}</td>
+                    {caseCodes.map(code => (
+                      <td key={code} style={{ padding: '8px', border: '1px solid #e5e7eb', textAlign: 'center', fontSize: '12px' }}>
+                        {sourceCase.counts[code] || 0}
+                      </td>
+                    ))}
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )}
+      </div>
     </div>
   );
 };

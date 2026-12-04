@@ -7,7 +7,14 @@ interface ProjectCode {
   name: string;
   color: string;
   count: number;
-  segments: any[];
+  segments: Array<{
+    id: string;
+    document_id: string;
+    start_offset: number;
+    end_offset: number;
+    selected_text: string;
+    source_title?: string;
+  }>;
 }
 
 interface CodePanelProps {
@@ -52,6 +59,10 @@ export const CodePanel: React.FC<CodePanelProps> = ({ projectId, onFilterChange,
   if (safeCodes.length === 0) return <p style={{ fontSize: '13px', color: '#666' }}>Aucun code pour ce projet. Sélectionnez du texte pour en créer.</p>;
 
   const total = safeCodes.reduce((acc, c) => acc + c.count, 0);
+  const activeCode = activeFilter
+    ? safeCodes.find(code => code.name === activeFilter)
+    : null;
+  const maxFrequency = safeCodes.reduce((maximum, code) => Math.max(maximum, code.count), 1);
 
   return (
     <>
@@ -134,6 +145,82 @@ export const CodePanel: React.FC<CodePanelProps> = ({ projectId, onFilterChange,
           ))}
         </div>
       </div>
+
+      <div style={{ marginTop: '12px', padding: '12px', backgroundColor: '#fff', borderRadius: '8px', border: '1px solid #e5e7eb' }}>
+        <h4 style={{ margin: '0 0 10px 0', fontSize: '14px', color: '#111' }}>
+          Fréquence des codes
+        </h4>
+        <div style={{ display: 'grid', gap: '8px' }} role="img" aria-label="Graphique de fréquence des codes">
+          {safeCodes.map(code => {
+            const percentage = total > 0 ? Math.round(code.count / total * 100) : 0;
+            const width = Math.max(2, Math.round(code.count / maxFrequency * 100));
+            return (
+              <button
+                key={`frequency-${code.name}`}
+                type="button"
+                onClick={() => onFilterChange(code.name)}
+                style={{
+                  display: 'grid',
+                  gridTemplateColumns: 'minmax(90px, 150px) 1fr 52px',
+                  alignItems: 'center',
+                  gap: '8px',
+                  width: '100%',
+                  border: 'none',
+                  background: 'transparent',
+                  padding: '4px',
+                  cursor: 'pointer',
+                  textAlign: 'left',
+                }}
+                title={`${code.name} : ${code.count} segments (${percentage} %)`}
+              >
+                <span style={{ fontSize: '12px', color: '#374151', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+                  {code.name}
+                </span>
+                <span style={{ height: '12px', borderRadius: '6px', backgroundColor: '#e5e7eb', overflow: 'hidden' }}>
+                  <span style={{ display: 'block', width: `${width}%`, height: '100%', borderRadius: '6px', backgroundColor: code.color }} />
+                </span>
+                <span style={{ fontSize: '11px', color: '#4b5563', textAlign: 'right' }}>
+                  {code.count} · {percentage}%
+                </span>
+              </button>
+            );
+          })}
+        </div>
+      </div>
+
+      {activeCode && (
+        <div style={{ marginTop: '12px', padding: '12px', backgroundColor: '#fff', borderRadius: '8px', border: '1px solid #e5e7eb' }}>
+          <h4 style={{ margin: '0 0 10px 0', fontSize: '14px', color: '#111' }}>
+            Extraits associés — {activeCode.name} ({activeCode.count})
+          </h4>
+          {activeCode.segments.length === 0 ? (
+            <p style={{ margin: 0, fontSize: '12px', color: '#666' }}>Aucun extrait associé.</p>
+          ) : (
+            <div style={{ display: 'grid', gap: '8px' }}>
+              {activeCode.segments.map(segment => (
+                <blockquote
+                  key={segment.id}
+                  style={{
+                    margin: 0,
+                    padding: '10px 12px',
+                    borderLeft: `4px solid ${activeCode.color}`,
+                    backgroundColor: '#f9fafb',
+                    borderRadius: '4px',
+                    color: '#374151',
+                  }}
+                >
+                  <div style={{ fontSize: '11px', color: '#6b7280', marginBottom: '4px' }}>
+                    {segment.source_title || 'Source sans titre'} · caractères {segment.start_offset + 1}-{segment.end_offset}
+                  </div>
+                  <div style={{ fontSize: '13px', whiteSpace: 'pre-wrap' }}>
+                    « {segment.selected_text} »
+                  </div>
+                </blockquote>
+              ))}
+            </div>
+          )}
+        </div>
+      )}
 
       <CodeMemosModal
         isOpen={memoModal.open}

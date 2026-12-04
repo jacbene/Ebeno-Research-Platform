@@ -75,10 +75,31 @@ export const FieldDataPage: React.FC = () => {
 
   // Charger les données
   useEffect(() => {
+    if (!localStorage.getItem('ebeno-device-id')) {
+      localStorage.setItem('ebeno-device-id', crypto.randomUUID());
+    }
     if (projectId) {
       loadFieldNotes();
+      syncPendingNotes();
     }
   }, [projectId]);
+
+  const syncPendingNotes = async () => {
+    if (!projectId) return;
+    const key = `ebeno-field-sync-${projectId}`;
+    const pending = JSON.parse(localStorage.getItem(key) || '[]');
+    if (!Array.isArray(pending) || pending.length === 0) return;
+    try {
+      const response = await api.post(`/field-data/sync/${projectId}`, { notes: pending });
+      if (response.data.success) {
+        localStorage.removeItem(key);
+        await loadFieldNotes();
+        setSnackbar({ open: true, message: `${response.data.imported} note(s) synchronisée(s)`, severity: 'success' });
+      }
+    } catch (error) {
+      console.warn('Synchronisation terrain différée:', error);
+    }
+  };
 
   const loadFieldNotes = async () => {
     setLoading(true);
@@ -106,7 +127,8 @@ export const FieldDataPage: React.FC = () => {
     try {
       await api.post('/field-data', {
         ...data,
-        projectId
+        projectId,
+        deviceId: localStorage.getItem('ebeno-device-id') || crypto.randomUUID(),
       });
 
       setSnackbar({
@@ -119,11 +141,22 @@ export const FieldDataPage: React.FC = () => {
       loadFieldNotes();
     } catch (error) {
       console.error('Erreur:', error);
+      const key = `ebeno-field-sync-${projectId}`;
+      const pending = JSON.parse(localStorage.getItem(key) || '[]');
+      pending.push({
+        ...data,
+        id: crypto.randomUUID(),
+        createdAt: new Date().toISOString(),
+        syncVersion: 1,
+        deviceId: localStorage.getItem('ebeno-device-id') || 'web',
+      });
+      localStorage.setItem(key, JSON.stringify(pending));
       setSnackbar({
         open: true,
-        message: 'Erreur lors de la création',
-        severity: 'error'
+        message: 'Note enregistrée hors ligne. Elle sera synchronisée au retour du réseau.',
+        severity: 'success'
       });
+      setShowCreateDialog(false);
     }
   };
 

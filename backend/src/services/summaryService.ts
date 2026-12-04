@@ -24,6 +24,7 @@ const DEEPGRAM_API_KEY = process.env.DEEPGRAM_API_KEY || '';
 const SERVICE_OPENAI = 'openai';
 const SERVICE_DEEPGRAM = 'deepgram';
 const SERVICE_DEEPSEEK = 'deepseek';
+const SERVICE_OLLAMA = 'ollama';
 
 // ✅ Helper : déchiffre l'email si nécessaire
 const getUserEmail = (user: any): string => {
@@ -102,13 +103,14 @@ const generateHeuristicSummary = (text: string): string => {
  */
 const generateSummary = async (text: string): Promise<string> => {
   // ✅ 1. PRIORITÉ : Ollama (self-hosted)
-  if (isOllamaConfigured() && isServiceAvailable(SERVICE_DEEPSEEK)) {
+  if (isOllamaConfigured() && isServiceAvailable(SERVICE_OLLAMA)) {
     try {
       logger.info('🦙 [summary] Tentative Ollama (local)...');
       const result = await summarizeWithOllama(text);
-      recordSuccess(SERVICE_DEEPSEEK); // On réutilise le circuit breaker
+      recordSuccess(SERVICE_OLLAMA);
       return result;
     } catch (error: any) {
+      recordFailure(SERVICE_OLLAMA, error);
       logger.warn(`⚠️ [summary] Ollama échoué, bascule: ${error.message}`);
     }
   }

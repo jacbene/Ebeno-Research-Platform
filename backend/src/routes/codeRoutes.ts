@@ -8,7 +8,7 @@ import {
   clearSuggestedCodes,
 } from '../services/codeSuggestionService';
 import { getCodedSegments, addCodedSegment, deleteCodedSegment } from '../controllers/codeController';
-import { getProjectCodes, getCooccurrenceMatrix } from '../controllers/codeController';
+import { getProjectCodes, getCooccurrenceMatrix, getInterCaseComparison } from '../controllers/codeController';
 import { getCodeMemos, addCodeMemo, deleteCodeMemo } from '../controllers/codeController';
 import { generateProjectThematicAnalysis } from '../controllers/codeController';
 import { updateCodeMemo } from '../controllers/codeController';
@@ -33,6 +33,7 @@ router.delete('/segments/:id', authenticate, deleteCodedSegment);
 // --- Projet et co-occurrence ---
 router.get('/project/:projectId', authenticate, getProjectCodes);
 router.get('/cooccurrence/:projectId', authenticate, getCooccurrenceMatrix);
+router.get('/cases/:projectId', authenticate, getInterCaseComparison);
 
 // --- Suggestions IA ---
 router.post('/suggest/:projectId', authenticate, async (req, res) => {

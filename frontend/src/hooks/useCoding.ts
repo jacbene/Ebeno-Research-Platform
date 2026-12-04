@@ -47,14 +47,14 @@ export const useCoding = (projectId: string) => {
   ), [projectId]);
 
   const updateCode = useCallback((codeId: string, data: Partial<CreateCodeInput>) => handleApiCall(
-    () => CodingApi.updateCode(codeId, data),
+    () => CodingApi.updateCode(projectId, codeId, data),
     (updatedCode) => setCodes(prev => prev.map(code => code.id === codeId ? updatedCode : code))
-  ), []);
+  ), [projectId]);
 
   const deleteCode = useCallback((codeId: string) => handleApiCall(
-    () => CodingApi.deleteCode(codeId),
+    () => CodingApi.deleteCode(projectId, codeId),
     () => setCodes(prev => prev.filter(code => code.id !== codeId))
-  ), []);
+  ), [projectId]);
 
   // === ANNOTATIONS ===
   const fetchDocumentAnnotations = useCallback((documentId: string) => handleApiCall(

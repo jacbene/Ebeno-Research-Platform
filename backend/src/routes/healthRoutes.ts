@@ -3,6 +3,7 @@ import { Router, Request, Response } from 'express';
 import { getBreakersStatus } from '../services/circuitBreaker';
 import { db } from '../db/knex';
 import { logger } from '../utils/logger';
+import { getOllamaStatus, pingOllama } from '../services/ollamaService';
 
 const router = Router();
 
@@ -97,6 +98,17 @@ router.get('/breakers', (req: Request, res: Response) => {
   res.json({
     timestamp: new Date().toISOString(),
     breakers: getBreakersStatus(),
+  });
+});
+
+router.get('/ollama', async (_req: Request, res: Response) => {
+  const status = getOllamaStatus();
+  const available = status.configured ? await pingOllama() : false;
+  res.status(status.configured && !available ? 503 : 200).json({
+    configured: status.configured,
+    available,
+    model: status.model,
+    timestamp: new Date().toISOString(),
   });
 });
 

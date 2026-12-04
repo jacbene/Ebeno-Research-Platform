@@ -88,6 +88,28 @@ export const OrganizationSettings = () => {
     }
   };
 
+  const handleRemoveMember = async (memberId: number) => {
+    if (!window.confirm('Retirer ce membre de l’organisation ?')) return;
+    try {
+      await api.delete(`/organizations/members/${memberId}`);
+      setSuccessMsg('Membre retiré avec succès.');
+      await fetchOrgData();
+    } catch (err: any) {
+      setError(err.response?.data?.error || 'Impossible de retirer le membre.');
+    }
+  };
+
+  const handleCancelInvitation = async (invitationId: number) => {
+    if (!window.confirm('Annuler cette invitation ?')) return;
+    try {
+      await api.delete(`/organizations/invitations/${invitationId}`);
+      setSuccessMsg('Invitation annulée.');
+      await fetchOrgData();
+    } catch (err: any) {
+      setError(err.response?.data?.error || "Impossible d’annuler l’invitation.");
+    }
+  };
+
   if (loading) return <div className="p-4 text-gray-500">{t('common.loading')}</div>;
   if (!data) return null; // Ne rien afficher si l'utilisateur n'a pas d'organisation
 
@@ -189,6 +211,15 @@ export const OrganizationSettings = () => {
               <span className={`px-2 py-1 rounded text-xs font-bold ${member.role === 'owner' ? 'bg-yellow-100 text-yellow-800 dark:bg-yellow-900/50 dark:text-yellow-300' : 'bg-gray-200 text-gray-700 dark:bg-gray-600 dark:text-gray-300'}`}>
                 {member.role === 'owner' ? '👑 Owner' : 'Member'}
               </span>
+              {member.role !== 'owner' && (
+                <button
+                  type="button"
+                  onClick={() => handleRemoveMember(member.id)}
+                  className="px-3 py-1.5 text-xs font-bold text-red-700 bg-red-50 border border-red-200 rounded-lg hover:bg-red-100"
+                >
+                  Retirer
+                </button>
+              )}
             </div>
           ))}
         </div>
@@ -207,6 +238,13 @@ export const OrganizationSettings = () => {
                 <span className="text-xs font-bold text-yellow-700 dark:text-yellow-400">
                   ⏳ {t('organization.pending', 'En attente')}
                 </span>
+                <button
+                  type="button"
+                  onClick={() => handleCancelInvitation(invite.id)}
+                  className="px-3 py-1.5 text-xs font-bold text-red-700 bg-red-50 border border-red-200 rounded-lg hover:bg-red-100"
+                >
+                  Annuler
+                </button>
               </div>
             ))}
           </div>
