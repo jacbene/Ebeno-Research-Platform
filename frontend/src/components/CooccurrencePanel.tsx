@@ -55,12 +55,40 @@ if (codes.length < 2) {
     return `rgba(245, 158, 11, ${0.15 + intensity * 0.85})`;
   };
 
+  const exportCsv = () => {
+    const rows = [
+      ['Code', ...codes],
+      ...codes.map(rowCode => [
+        rowCode,
+        ...codes.map(colCode => String(matrix[rowCode]?.[colCode] || 0)),
+      ]),
+    ];
+    const csv = rows
+      .map(row => row.map(value => `"${String(value).replaceAll('"', '""')}"`).join(';'))
+      .join('\n');
+    const url = URL.createObjectURL(new Blob(['\ufeff' + csv], { type: 'text/csv;charset=utf-8' }));
+    const anchor = document.createElement('a');
+    anchor.href = url;
+    anchor.download = 'cooccurrence-codes.csv';
+    anchor.click();
+    URL.revokeObjectURL(url);
+  };
+
   return (
     <div style={{ padding: '8px 0' }}>
       <div style={{ marginBottom: '16px' }}>
-        <h3 style={{ margin: 0, fontSize: '16px', color: '#111' }}>
-          🔗 Matrice de co-occurrence
-        </h3>
+        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '8px' }}>
+          <h3 style={{ margin: 0, fontSize: '16px', color: '#111' }}>
+            🔗 Matrice de co-occurrence
+          </h3>
+          <button
+            type="button"
+            onClick={exportCsv}
+            style={{ padding: '6px 10px', border: '1px solid #d1d5db', borderRadius: '6px', background: 'white', cursor: 'pointer', fontSize: '12px' }}
+          >
+            Exporter CSV
+          </button>
+        </div>
         <p style={{ margin: '4px 0 0 0', fontSize: '12px', color: '#666' }}>
           Nombre de documents où les deux codes apparaissent ensemble.
         </p>

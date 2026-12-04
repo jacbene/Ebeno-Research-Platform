@@ -188,12 +188,30 @@ export const getCooccurrenceMatrix = async (req: Request, res: Response) => {
     const isMember = await db('project_members').where({ projectId, userId }).first();
     if (!isMember) return res.status(403).json({ error: 'Accès non autorisé' });
 
-    // Récupérer tous les segments codés du projet (avec document_id)
-    const segments = await db('coded_segments')
+    // Récupérer les segments des transcriptions, mémos et fichiers du projet
+    const transcriptionSegments = await db('coded_segments')
       .join('transcriptions', 'coded_segments.document_id', 'transcriptions.id')
       .where('transcriptions.projectId', projectId)
       .where('coded_segments.document_type', 'transcription')
       .select('coded_segments.code_name', 'coded_segments.document_id');
+
+    const memoSegments = await db('coded_segments')
+      .join('memos', 'coded_segments.document_id', 'memos.id')
+      .where('memos.projectId', projectId)
+      .where('coded_segments.document_type', 'memo')
+      .select('coded_segments.code_name', 'coded_segments.document_id');
+
+    const fileSegments = await db('coded_segments')
+      .join('project_files', 'coded_segments.document_id', 'project_files.id')
+      .where('project_files.projectId', projectId)
+      .where('coded_segments.document_type', 'file')
+      .select('coded_segments.code_name', 'coded_segments.document_id');
+
+    const segments = [
+      ...transcriptionSegments,
+      ...memoSegments,
+      ...fileSegments,
+    ];
 
     // 1. Lister tous les codes uniques
     const codesSet = new Set<string>();

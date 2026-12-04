@@ -56,7 +56,7 @@ L'objectif est de transformer Ebeno en un logiciel d'aide à l'analyse qualitati
 ### 1.3. Visualisations de Données Qualitatives
 - [x] Nuage de mots (WordCloud) et Top Keywords (via l'onglet Analyse).
 - [x] Graphiques de fréquence des codes (barres proportionnelles).
-- [ ] *À faire* : Matrices de co-occurrence des codes.
+- [x] Matrices de co-occurrence des codes, sur transcriptions, mémos et fichiers.
 
 ### 1.4. Analyse Assistée par IA
 - [x] Résumés analytiques et extraction d'entités.
