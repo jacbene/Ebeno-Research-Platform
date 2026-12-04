@@ -47,6 +47,15 @@ export interface DocumentUser {
   color: string;
 }
 
+export interface DocumentCursor {
+  userId: string;
+  userName: string;
+  position: number;
+  documentId: string;
+  socketId: string;
+  color?: string;
+}
+
 interface UseProjectSocketOptions {
   projectId: string;
   userId?: string;
@@ -77,6 +86,7 @@ export const useProjectSocket = ({
   const [documentContent, setDocumentContent] = useState<string>('');
   const [documentUsers, setDocumentUsers] = useState<DocumentUser[]>([]);
   const [documentTyping, setDocumentTyping] = useState<TypingUser[]>([]);
+  const [documentCursors, setDocumentCursors] = useState<DocumentCursor[]>([]);
 
   // Garder la ref à jour
   useEffect(() => {
@@ -193,6 +203,7 @@ const socket = io(API_BASE_URL, {
     socket.on('user-left', (data: { userId: string }) => {
       console.log('➖ [socket] Éditeur parti :', data.userId);
       setDocumentUsers((prev) => prev.filter((u) => u.userId !== data.userId));
+      setDocumentCursors((prev) => prev.filter((cursor) => cursor.userId !== data.userId));
 
       // Retirer aussi de la frappe
       setDocumentTyping((prev) => prev.filter((u) => u.userId !== data.userId));
@@ -209,8 +220,13 @@ const socket = io(API_BASE_URL, {
         socketId: string;
       }) => {
         if (data.userId === userId) return;
-        // Événement exposé pour les futurs curseurs visuels
-        // On peut stocker les positions si besoin
+        setDocumentCursors((prev) => [
+          ...prev.filter((cursor) => cursor.userId !== data.userId),
+          {
+            ...data,
+            color: documentUsers.find((user) => user.userId === data.userId)?.color,
+          },
+        ]);
       }
     );
 
@@ -316,6 +332,7 @@ const socket = io(API_BASE_URL, {
       // Nettoyer l'état local
       setDocumentUsers([]);
       setDocumentTyping([]);
+      setDocumentCursors([]);
       setCurrentDocument(null);
       setDocumentContent('');
     }
@@ -353,6 +370,7 @@ const socket = io(API_BASE_URL, {
     setDocumentContent,
     documentUsers,
     documentTyping,
+    documentCursors,
     joinDocument,
     leaveDocument,
     editDocument,

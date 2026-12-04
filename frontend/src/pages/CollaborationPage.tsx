@@ -301,6 +301,7 @@ const [translateTarget, setTranslateTarget] = useState<{
     documentContent,
     setDocumentContent,
     documentTyping,
+    documentCursors,
     joinDocument,
     leaveDocument,
     editDocument,
@@ -1016,6 +1017,7 @@ const [translateTarget, setTranslateTarget] = useState<{
     content={documentContent || selectedDoc.content || ''}
     users={uniqueDocUsers}
     typingUsers={documentTyping.filter((t_item) => t_item.context === `doc-${selectedDoc.id}`)}
+     remoteCursors={documentCursors.filter((cursor) => cursor.documentId === selectedDoc.id)}
     onChange={handleContentChange}
     onCursorMove={handleCursorMove}
   />

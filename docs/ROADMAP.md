@@ -122,7 +122,7 @@ De nombreux chercheurs (santé, droit) font face à des exigences strictes de co
 
 ### 4.1. Collaboration en Temps Réel
 - [x] Présence des utilisateurs, indicateur de frappe, fil d'activité.
-- [ ] *À faire* : Édition simultanée (Google Docs-like) sur les mémos et documents.
+- [x] Édition simultanée sur les documents collaboratifs, avec présence, frappe et positions distantes.
 
 ### 4.2. Module d'Évaluation par les Pairs (Peer Review)
 - [x] Soumission de brouillons pour relecture interne.

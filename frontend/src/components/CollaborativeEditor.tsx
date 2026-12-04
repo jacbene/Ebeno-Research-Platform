@@ -10,6 +10,7 @@ interface CollaborativeEditorProps {
   content: string;
   users: any[];
   typingUsers: any[];
+  remoteCursors?: Array<{ userId: string; userName: string; position: number; color?: string }>;
   onChange: (content: string) => void;
   onCursorMove?: (position: number) => void;
 }
@@ -20,6 +21,7 @@ export const CollaborativeEditor: React.FC<CollaborativeEditorProps> = ({
   content,
   users,
   typingUsers,
+  remoteCursors = [],
   onChange,
   onCursorMove,
 }) => {
@@ -105,6 +107,26 @@ export const CollaborativeEditor: React.FC<CollaborativeEditorProps> = ({
         }}>
           ✍️ {typingUsers.map((u) => u.userName).join(', ')}{' '}
           {typingUsers.length > 1 ? 'sont en train d\'écrire' : 'est en train d\'écrire'}...
+        </div>
+      )}
+
+      {remoteCursors.length > 0 && (
+        <div style={{ display: 'flex', flexWrap: 'wrap', gap: '6px', marginBottom: '10px' }}>
+          {remoteCursors.map(cursor => (
+            <span
+              key={`${cursor.userId}-${cursor.position}`}
+              style={{
+                padding: '4px 8px',
+                borderRadius: '10px',
+                backgroundColor: cursor.color || colors.primary,
+                color: 'white',
+                fontSize: '11px',
+              }}
+              title={`Curseur de ${cursor.userName} à la position ${cursor.position}`}
+            >
+              {cursor.userName} · position {cursor.position}
+            </span>
+          ))}
         </div>
       )}
 
