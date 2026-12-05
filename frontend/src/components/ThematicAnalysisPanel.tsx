@@ -2,6 +2,7 @@
 import React, { useEffect, useState } from 'react';
 import { api } from '../services/api';
 import { useToast } from '../context/ToastContext';
+import { AIProvenance, type AIStatus } from './AIProvenance';
 
 interface Theme {
   name: string;
@@ -26,6 +27,7 @@ export const ThematicAnalysisPanel: React.FC<ThematicAnalysisPanelProps> = ({ pr
   const [themes, setThemes] = useState<Theme[]>([]);
   const [loading, setLoading] = useState(false);
   const [hasGenerated, setHasGenerated] = useState(false);
+  const [analysisStatus, setAnalysisStatus] = useState<AIStatus>('suggested');
   const [caseCodes, setCaseCodes] = useState<string[]>([]);
   const [cases, setCases] = useState<InterCase[]>([]);
   const [casesLoading, setCasesLoading] = useState(true);
@@ -51,6 +53,7 @@ export const ThematicAnalysisPanel: React.FC<ThematicAnalysisPanelProps> = ({ pr
   const handleGenerate = async () => {
     setLoading(true);
     setHasGenerated(false);
+    setAnalysisStatus('suggested'); // Reset à chaque régénération
     try {
       const res = await api.post(`/codes/thematic/${projectId}`);
       if (res.data.success && Array.isArray(res.data.themes)) {
@@ -187,9 +190,18 @@ export const ThematicAnalysisPanel: React.FC<ThematicAnalysisPanelProps> = ({ pr
             </div>
           ))}
 
-          <p style={{ fontSize: '11px', color: '#999', textAlign: 'center', fontStyle: 'italic', margin: 0 }}>
-            ⚠️ Cette analyse est générée par IA et doit être validée par le chercheur.
-          </p>
+<AIProvenance
+  provider="deepseek"
+  mode="cloud"
+  status={analysisStatus}
+  onValidate={() => setAnalysisStatus('validated')}
+  onReject={() => setAnalysisStatus('rejected')}
+  onReset={() => setAnalysisStatus('suggested')}
+/>
+
+<p style={{ fontSize: '11px', color: '#999', textAlign: 'center', fontStyle: 'italic', margin: '8px 0 0 0' }}>
+  ⚠️ Analyse générée par IA — les thèmes doivent être vérifiés dans les sources avant toute utilisation scientifique.
+</p>
         </div>
       )}
 
