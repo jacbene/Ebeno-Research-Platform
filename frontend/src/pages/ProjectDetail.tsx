@@ -24,6 +24,8 @@ import { useTheme } from '../context/ThemeContext';
 import { useMediaQuery } from '../hooks/useMediaQuery';
 import { useProjectSocket } from '../hooks/useProjectSocket';
 import { useToast } from '../context/ToastContext';
+import ReactMarkdown from 'react-markdown';
+import remarkGfm from 'remark-gfm';
 import { breakpoints } from '../styles/breakpoints';
 import TranscriptionUploader from '../components/TranscriptionUploader';
 import { api } from '../services/api';
@@ -1257,7 +1259,9 @@ const [codeRefresh, setCodeRefresh] = useState(0);
                   <div style={{ display: 'flex', justifyContent: 'space-between', flexWrap: 'wrap', gap: theme.spacing.sm }}>
                     <div>
                       <strong>{m.title}</strong>
-                      <p style={{ margin: '4px 0 0 0', fontSize: '14px', color: '#555' }}>{m.content}</p>
+<div className="prose prose-sm max-w-none" style={{ margin: '4px 0 0 0', fontSize: '14px', color: '#555' }}>
+  <ReactMarkdown remarkPlugins={[remarkGfm]}>{m.content}</ReactMarkdown>
+</div>                       
                       <small style={{ color: '#999' }}>{new Date(m.createdAt).toLocaleString(i18n.language)}</small>
                     </div>
                     <div style={{ display: 'flex', flexDirection: 'column', gap: '4px', alignItems: 'flex-end' }}>
