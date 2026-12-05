@@ -1259,7 +1259,9 @@ const [codeRefresh, setCodeRefresh] = useState(0);
                   <div style={{ display: 'flex', justifyContent: 'space-between', flexWrap: 'wrap', gap: theme.spacing.sm }}>
                     <div>
                       <strong>{m.title}</strong>
-                        <div className="memo-markdown max-w-none" style={{ margin: '4px 0 0 0', fontSize: '14px', color: '#555' }}>                       
+<div className="prose prose-sm max-w-none" style={{ margin: '4px 0 0 0', fontSize: '14px', color: '#555' }}>
+  <ReactMarkdown remarkPlugins={[remarkGfm]}>{m.content}</ReactMarkdown>
+</div>                       
                       <small style={{ color: '#999' }}>{new Date(m.createdAt).toLocaleString(i18n.language)}</small>
                     </div>
                     <div style={{ display: 'flex', flexDirection: 'column', gap: '4px', alignItems: 'flex-end' }}>
