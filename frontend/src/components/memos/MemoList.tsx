@@ -298,7 +298,7 @@ const confirmDelete = async () => {
               {/* Contenu du mémo (déplié) */}
 {selectedMemoId === memo.id && (
   <div className="p-4 bg-gray-50 border-t border-gray-100">
-    <div className="prose max-w-none text-gray-700">
+    <div className="memo-markdown max-w-none text-gray-700">
       <ReactMarkdown remarkPlugins={[remarkGfm]}>
         {memo.content.length > 500
           ? `${memo.content.substring(0, 500)}...`

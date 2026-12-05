@@ -475,3 +475,16 @@ html[dir="rtl"] body {
 [data-theme="dark"] .message-content .markdown-content td {
   border-color: #3D3D5C;
 }
+
+/* Markdown rendering for memos, chat, docs */
+.memo-markdown h1 { font-size: 1.5em; font-weight: 700; margin: 1em 0 0.5em; color: #111827; }
+.memo-markdown h2 { font-size: 1.25em; font-weight: 700; margin: 1em 0 0.5em; color: #111827; }
+.memo-markdown h3 { font-size: 1.1em; font-weight: 600; margin: 0.8em 0 0.4em; color: #1f2937; }
+.memo-markdown p { margin: 0.5em 0; line-height: 1.6; }
+.memo-markdown ol { list-style: decimal; padding-left: 1.5em; margin: 0.5em 0; }
+.memo-markdown ul { list-style: disc; padding-left: 1.5em; margin: 0.5em 0; }
+.memo-markdown li { margin: 0.25em 0; line-height: 1.5; }
+.memo-markdown blockquote { border-left: 4px solid #e5e7eb; padding-left: 1em; margin: 0.75em 0; color: #6b7280; font-style: italic; }
+.memo-markdown strong { font-weight: 600; color: #111827; }
+.memo-markdown code { background: #f3f4f6; padding: 0.15em 0.4em; border-radius: 4px; font-size: 0.9em; font-family: monospace; }
+.memo-markdown a { color: #4A6CF7; text-decoration: underline; }
