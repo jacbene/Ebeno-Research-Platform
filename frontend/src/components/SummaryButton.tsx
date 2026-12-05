@@ -3,6 +3,7 @@ import { useTheme } from '../context/ThemeContext';
 import { Button } from './ui/Button';
 import { api } from '../services/api';
 import { useToast } from '../context/ToastContext';
+import { AIProvenance } from './AIProvenance';
 
 interface SummaryButtonProps {
   documentId: string;
@@ -108,29 +109,15 @@ export const SummaryButton: React.FC<SummaryButtonProps> = ({
           lineHeight: '1.6',
           color: colors.dark,
         }}>
-          <strong>📋 Résumé :</strong>
-          <div style={{ marginTop: '6px', display: 'flex', flexWrap: 'wrap', gap: '6px' }}>
-            <span style={{ fontWeight: 600 }}>
-              {status === 'validated' ? '✓ Vérifié par l’utilisateur' : status === 'rejected' ? '✕ Rejeté' : '⚠ Suggestion automatique'}
-            </span>
-            {(provider || mode) && (
-              <span>
-                {provider ? `Fournisseur : ${provider}` : ''}
-                {provider && mode ? ' · ' : ''}
-                {mode ? `Traitement : ${mode}` : ''}
-              </span>
-            )}
-          </div>
-          {status === 'suggested' && (
-            <div style={{ display: 'flex', gap: '8px', marginTop: '8px' }}>
-              <Button variant="outline" size="sm" onClick={() => void updateStatus('validated')}>
-                Marquer vérifié
-              </Button>
-              <Button variant="outline" size="sm" onClick={() => void updateStatus('rejected')}>
-                Rejeter
-              </Button>
-            </div>
-          )}
+<strong>📋 Résumé :</strong>
+<AIProvenance
+  provider={provider}
+  mode={mode as 'local' | 'cloud' | null}
+  status={status}
+  onValidate={() => void updateStatus('validated')}
+  onReject={() => void updateStatus('rejected')}
+  onReset={() => void updateStatus('suggested')}
+/>
           <p style={{ margin: '4px 0 0 0' }}>{summary}</p>
           <p style={{ margin: '8px 0 0 0', fontSize: '12px', color: colors.gray[600] }}>
             Cette suggestion doit être vérifiée dans le document source. Elle ne constitue pas une conclusion scientifique validée automatiquement.
