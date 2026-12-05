@@ -13,6 +13,8 @@ import {
   Plus
 } from 'lucide-react';
 import MemoEditor from './MemoEditor.js';
+import ReactMarkdown from 'react-markdown';
+import remarkGfm from 'remark-gfm';
 import { ConfirmModal } from '../ui/ConfirmModal';
 
 interface MemoListProps {
@@ -294,14 +296,14 @@ const confirmDelete = async () => {
               </div>
 
               {/* Contenu du mémo (déplié) */}
-              {selectedMemoId === memo.id && (
-                <div className="p-4 bg-gray-50 border-t border-gray-100">
-                  <div className="prose max-w-none">
-                    <div className="whitespace-pre-wrap text-gray-700">
-                      {memo.content.length > 500
-                        ? `${memo.content.substring(0, 500)}...`
-                        : memo.content}
-                    </div>
+{selectedMemoId === memo.id && (
+  <div className="p-4 bg-gray-50 border-t border-gray-100">
+    <div className="prose max-w-none text-gray-700">
+      <ReactMarkdown remarkPlugins={[remarkGfm]}>
+        {memo.content.length > 500
+          ? `${memo.content.substring(0, 500)}...`
+          : memo.content}
+      </ReactMarkdown>
 
                     {memo.content.length > 500 && (
                       <button
