@@ -299,9 +299,10 @@ const Dashboard: React.FC = () => {
     setError('');
 
     try {
-      const response = await api.post('/projects', {
-        title: newTitle.trim(),
-        description: newDescription.trim() ||
+const response = await api.post('/projects', {
+  title: newTitle.trim(),
+  template: projectTemplate,
+  description: newDescription.trim() ||
           ({
             interview: 'Projet de recherche à partir d’entretiens : sources, transcriptions, codes et mémos.',
             observation: 'Projet de terrain basé sur des observations, notes de terrain et matériaux contextualisés.',

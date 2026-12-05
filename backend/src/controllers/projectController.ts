@@ -3,6 +3,7 @@ import { Request, Response } from 'express';
 import { db } from '../db/knex';
 import { generateId } from '../utils/generateId';
 import { logAuditFromReq } from '../services/auditLogService';
+import { seedProjectTemplate } from '../services/projectSeedService';
 
 const ProjectRole = {
   OWNER: 'OWNER',
@@ -24,7 +25,7 @@ export const createProject = async (req: Request, res: Response) => {
       return res.status(401).json({ success: false, message: 'Non authentifié' });
     }
 
-    const { title, description, tags } = req.body;
+    const { title, description, tags, template } = req.body;
     if (!title || title.trim().length < 3) {
       return res.status(400).json({ success: false, message: 'Le titre est requis (3 caractères min)' });
     }
@@ -50,6 +51,11 @@ export const createProject = async (req: Request, res: Response) => {
       createdAt: new Date().toISOString(),
       updatedAt: new Date().toISOString()
     });
+
+// ✅ Seed optionnel selon le template
+if (template && template !== 'blank') {
+  await seedProjectTemplate(id, userId, template);
+}    
 
     if (tags && tags.length > 0) {
       for (const tagName of tags) {
