@@ -70,6 +70,25 @@ export const ThematicAnalysisPanel: React.FC<ThematicAnalysisPanelProps> = ({ pr
     }
   };
 
+  const exportComparison = async () => {
+    try {
+      const response = await api.get(`/codes/cases/${projectId}/export`, {
+        responseType: 'blob',
+      });
+      const url = window.URL.createObjectURL(new Blob([response.data], { type: 'text/csv;charset=utf-8' }));
+      const anchor = document.createElement('a');
+      anchor.href = url;
+      anchor.download = 'ebeno-inter-case-comparison.csv';
+      document.body.appendChild(anchor);
+      anchor.click();
+      anchor.remove();
+      window.URL.revokeObjectURL(url);
+      toast.addToast({ type: 'success', title: 'Comparaison inter-cas exportée' });
+    } catch {
+      toast.addToast({ type: 'error', title: 'Impossible d’exporter la comparaison' });
+    }
+  };
+
   return (
     <div style={{ padding: '8px 0' }}>
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '16px', flexWrap: 'wrap', gap: '10px' }}>
@@ -188,7 +207,24 @@ export const ThematicAnalysisPanel: React.FC<ThematicAnalysisPanelProps> = ({ pr
       )}
 
       <div style={{ marginTop: '24px', paddingTop: '20px', borderTop: '1px solid #e5e7eb' }}>
-        <h3 style={{ margin: '0 0 6px 0', fontSize: '16px', color: '#111' }}>Comparaison inter-cas</h3>
+        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
+          <h3 style={{ margin: '0 0 6px 0', fontSize: '16px', color: '#111' }}>Comparaison inter-cas</h3>
+          <button
+            type="button"
+            onClick={() => void exportComparison()}
+            disabled={cases.length === 0}
+            style={{
+              padding: '8px 12px',
+              border: '1px solid #d1d5db',
+              borderRadius: '6px',
+              background: cases.length === 0 ? '#f3f4f6' : 'white',
+              cursor: cases.length === 0 ? 'not-allowed' : 'pointer',
+              fontSize: '12px',
+            }}
+          >
+            Exporter la comparaison
+          </button>
+        </div>
         <p style={{ margin: '0 0 12px 0', fontSize: '12px', color: '#666' }}>
           Nombre de segments codés par source. Ce tableau décrit les données observées ; il ne constitue pas une conclusion scientifique automatique.
         </p>

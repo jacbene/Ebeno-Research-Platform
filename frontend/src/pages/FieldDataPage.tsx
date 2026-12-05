@@ -1,8 +1,10 @@
 // frontend/src/pages/FieldDataPage.tsx
 import { ConfirmModal } from '../components/ui/ConfirmModal';
 // URL: /projects/:projectId/field-data
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
+import axios from 'axios';
+import useMediaQuery from '@mui/material/useMediaQuery';
 import {
   Container,
   Paper,
@@ -38,12 +40,50 @@ import {
   Description,
   Map,
   List,
-  FilterList
+  FilterList,
+  CloudDone,
+  CloudOff,
+  Sync
 } from '@mui/icons-material';
 import { MapContainer, TileLayer, Marker, Popup } from 'react-leaflet';
 import 'leaflet/dist/leaflet.css';
 import L from 'leaflet';
 import { api } from '@/services/api';
+
+interface PendingFieldNote {
+  id: string;
+  title: string;
+  content: string;
+  type: string;
+  location: { lat: number; lng: number } | null;
+  createdAt: string;
+  syncVersion: number;
+  deviceId: string;
+  projectId?: string;
+}
+
+const isPendingFieldNote = (value: unknown): value is PendingFieldNote => {
+  if (typeof value !== 'object' || value === null || Array.isArray(value)) return false;
+  const note = value as Record<string, unknown>;
+  const location = note.location;
+  const validLocation =
+    location === undefined ||
+    location === null ||
+    (typeof location === 'object' &&
+      !Array.isArray(location) &&
+      location !== null &&
+      typeof (location as Record<string, unknown>).lat === 'number' &&
+      typeof (location as Record<string, unknown>).lng === 'number');
+
+  return typeof note.id === 'string' &&
+    typeof note.title === 'string' &&
+    typeof note.content === 'string' &&
+    typeof note.type === 'string' &&
+    typeof note.createdAt === 'string' &&
+    typeof note.syncVersion === 'number' &&
+    typeof note.deviceId === 'string' &&
+    validLocation;
+};
 
 // Fix pour les icônes Leaflet
 delete (L.Icon.Default.prototype as any)._getIconUrl;
@@ -58,6 +98,11 @@ export const FieldDataPage: React.FC = () => {
   const navigate = useNavigate();
   const [loading, setLoading] = useState(true);
   const [fieldNotes, setFieldNotes] = useState<any[]>([]);
+  const [pendingNotes, setPendingNotes] = useState<PendingFieldNote[]>([]);
+  const [isOnline, setIsOnline] = useState(() => navigator.onLine);
+  const [syncing, setSyncing] = useState(false);
+  const [syncError, setSyncError] = useState('');
+  const [lastSync, setLastSync] = useState<string | null>(null);
   const [showCreateDialog, setShowCreateDialog] = useState(false);
   const [showMap, setShowMap] = useState(false);
   const [pendingDeleteId, setPendingDeleteId] = useState<string | null>(null);
@@ -72,32 +117,83 @@ export const FieldDataPage: React.FC = () => {
     message: '',
     severity: 'success' as 'success' | 'error'
   });
+  const syncInProgress = useRef(false);
 
-  // Charger les données
-  useEffect(() => {
-    if (!localStorage.getItem('ebeno-device-id')) {
-      localStorage.setItem('ebeno-device-id', crypto.randomUUID());
+  const pendingNotesKey = `ebeno-field-sync-${projectId}`;
+  const lastSyncKey = `ebeno-field-last-sync-${projectId}`;
+
+  const getDeviceId = () => {
+    const storedId = localStorage.getItem('ebeno-device-id');
+    if (storedId) return storedId;
+    const deviceId = crypto.randomUUID();
+    localStorage.setItem('ebeno-device-id', deviceId);
+    return deviceId;
+  };
+
+  const readPendingNotes = (): PendingFieldNote[] => {
+    const raw = localStorage.getItem(pendingNotesKey);
+    if (!raw) return [];
+    const notes: unknown = JSON.parse(raw);
+    if (!Array.isArray(notes) || !notes.every(isPendingFieldNote)) {
+      throw new Error('La file locale contient des notes invalides. Elle a été conservée pour éviter toute perte.');
     }
-    if (projectId) {
-      loadFieldNotes();
-      syncPendingNotes();
-    }
-  }, [projectId]);
+    return notes;
+  };
+
+  const savePendingNotes = (notes: PendingFieldNote[]) => {
+    localStorage.setItem(pendingNotesKey, JSON.stringify(notes));
+    setPendingNotes(notes);
+  };
 
   const syncPendingNotes = async () => {
     if (!projectId) return;
-    const key = `ebeno-field-sync-${projectId}`;
-    const pending = JSON.parse(localStorage.getItem(key) || '[]');
-    if (!Array.isArray(pending) || pending.length === 0) return;
+    if (syncInProgress.current) return;
+    let pending: PendingFieldNote[];
+    try {
+      pending = readPendingNotes();
+      setPendingNotes(pending);
+    } catch (error) {
+      setSyncError(error instanceof Error ? error.message : 'Impossible de lire la file locale.');
+      return;
+    }
+    if (pending.length === 0) {
+      setSyncError('');
+      return;
+    }
+    if (!navigator.onLine) return;
+
+    syncInProgress.current = true;
+    setSyncing(true);
+    setSyncError('');
     try {
       const response = await api.post(`/field-data/sync/${projectId}`, { notes: pending });
-      if (response.data.success) {
-        localStorage.removeItem(key);
-        await loadFieldNotes();
-        setSnackbar({ open: true, message: `${response.data.imported} note(s) synchronisée(s)`, severity: 'success' });
+      if (!response.data.success) throw new Error(response.data.error || 'La synchronisation a échoué.');
+      if (response.data.imported !== pending.length) {
+        throw new Error(`${response.data.imported} note(s) sur ${pending.length} ont été prises en compte. Les notes locales sont conservées.`);
       }
+      const syncedAt = new Date().toISOString();
+      localStorage.setItem(lastSyncKey, syncedAt);
+      localStorage.removeItem(pendingNotesKey);
+      setLastSync(syncedAt);
+      setPendingNotes([]);
+      setFieldNotes(current => current.map(note =>
+        pending.some(pendingNote => pendingNote.id === note.id)
+          ? { ...note, isPendingSync: false }
+          : note
+      ));
+      setSyncError('');
+      setSnackbar({ open: true, message: `${response.data.imported} note(s) synchronisée(s)`, severity: 'success' });
+      await loadFieldNotes();
     } catch (error) {
-      console.warn('Synchronisation terrain différée:', error);
+      const message = axios.isAxiosError(error) && !error.response
+        ? 'Réseau indisponible : les notes restent enregistrées sur cet appareil.'
+        : error instanceof Error
+          ? error.message
+          : 'La synchronisation a échoué. Les notes locales sont conservées.';
+      setSyncError(message);
+    } finally {
+      syncInProgress.current = false;
+      setSyncing(false);
     }
   };
 
@@ -110,7 +206,21 @@ export const FieldDataPage: React.FC = () => {
       if (filters.endDate) params.append('endDate', filters.endDate);
 
       const response = await api.get(`/field-data/project/${projectId}?${params}`);
-      setFieldNotes(response.data.data.fieldNotes || []);
+      const notes = response.data.data.fieldNotes || [];
+      let pending: PendingFieldNote[];
+      try {
+        pending = readPendingNotes();
+      } catch (error) {
+        setFieldNotes(notes);
+        setSyncError(error instanceof Error ? error.message : 'Impossible de lire la file locale.');
+        return;
+      }
+      setPendingNotes(pending);
+      const pendingIds = new Set(pending.map(note => note.id));
+      setFieldNotes([
+        ...pending.map(note => ({ ...note, isPendingSync: true })),
+        ...notes.filter((note: any) => !pendingIds.has(note.id)),
+      ]);
     } catch (error) {
       console.error('Erreur:', error);
       setSnackbar({
@@ -124,60 +234,126 @@ export const FieldDataPage: React.FC = () => {
   };
 
   const handleCreateFieldNote = async (data: any) => {
+    let note: PendingFieldNote;
     try {
-      await api.post('/field-data', {
+      const rawLocation = data.location;
+      const location = rawLocation &&
+        Number.isFinite(rawLocation.lat) &&
+        Number.isFinite(rawLocation.lng)
+        ? rawLocation
+        : null;
+      note = {
         ...data,
         projectId,
-        deviceId: localStorage.getItem('ebeno-device-id') || crypto.randomUUID(),
-      });
-
-      setSnackbar({
-        open: true,
-        message: 'Note créée avec succès',
-        severity: 'success'
-      });
-
-      setShowCreateDialog(false);
-      loadFieldNotes();
-    } catch (error) {
-      console.error('Erreur:', error);
-      const key = `ebeno-field-sync-${projectId}`;
-      const pending = JSON.parse(localStorage.getItem(key) || '[]');
-      pending.push({
-        ...data,
         id: crypto.randomUUID(),
         createdAt: new Date().toISOString(),
         syncVersion: 1,
-        deviceId: localStorage.getItem('ebeno-device-id') || 'web',
-      });
-      localStorage.setItem(key, JSON.stringify(pending));
-      setSnackbar({
-        open: true,
-        message: 'Note enregistrée hors ligne. Elle sera synchronisée au retour du réseau.',
-        severity: 'success'
-      });
+        deviceId: getDeviceId(),
+        location,
+      };
+    } catch (error) {
+      setSnackbar({ open: true, message: 'Impossible de préparer la note sur cet appareil.', severity: 'error' });
+      return;
+    }
+
+    const queueLocally = () => {
+      try {
+        const pending = readPendingNotes();
+        if (!pending.some(item => item.id === note.id)) savePendingNotes([...pending, note]);
+        setFieldNotes(current => [
+          { ...note, isPendingSync: true },
+          ...current.filter(item => item.id !== note.id),
+        ]);
+        setShowCreateDialog(false);
+        setSnackbar({
+          open: true,
+          message: 'Note enregistrée sur cet appareil ; elle sera synchronisée au retour du réseau.',
+          severity: 'success',
+        });
+      } catch (error) {
+        setSyncError(error instanceof Error ? error.message : 'Impossible d’enregistrer la note hors ligne.');
+        setSnackbar({ open: true, message: 'La note n’a pas pu être enregistrée localement.', severity: 'error' });
+      }
+    };
+
+    if (!navigator.onLine) {
+      queueLocally();
+      return;
+    }
+
+    try {
+      const response = await api.post('/field-data', note);
+      if (!response.data.success) throw new Error(response.data.error || 'La création de la note a échoué.');
       setShowCreateDialog(false);
+      setSnackbar({ open: true, message: 'Note créée avec succès', severity: 'success' });
+      await loadFieldNotes();
+    } catch (error) {
+      if (!navigator.onLine || (axios.isAxiosError(error) && !error.response)) {
+        queueLocally();
+        return;
+      }
+      const message = axios.isAxiosError<{ error?: string }>(error)
+        ? error.response?.data?.error || 'Le serveur n’a pas accepté la note. Vos champs restent disponibles.'
+        : error instanceof Error
+          ? error.message
+          : 'La note n’a pas pu être créée. Vos champs restent disponibles.';
+      setSnackbar({ open: true, message, severity: 'error' });
     }
   };
 
-const handleDeleteFieldNote = (id: string) => {
-  setPendingDeleteId(id);
-};
+  useEffect(() => {
+    if (!projectId) return;
+    setLastSync(localStorage.getItem(lastSyncKey));
+    try {
+      setPendingNotes(readPendingNotes());
+    } catch (error) {
+      setSyncError(error instanceof Error ? error.message : 'Impossible de lire la file locale.');
+    }
+    void loadFieldNotes();
+    void syncPendingNotes();
 
-const confirmDeleteFieldNote = async () => {
-  if (!pendingDeleteId) return;
-  const id = pendingDeleteId;
-  setPendingDeleteId(null);
-  try {
-    await api.delete(`/field-data/${id}`);
-    setSnackbar({
-      open: true,
-      message: 'Note supprimée',
-      severity: 'success'
-    });
-    loadFieldNotes();
-  } catch (error) {
-    console.error('Erreur:', error);
+    const handleOnline = () => {
+      setIsOnline(true);
+      void syncPendingNotes();
+    };
+    const handleOffline = () => setIsOnline(false);
+    window.addEventListener('online', handleOnline);
+    window.addEventListener('offline', handleOffline);
+    return () => {
+      window.removeEventListener('online', handleOnline);
+      window.removeEventListener('offline', handleOffline);
+    };
+  }, [projectId]);
+
+  const handleDeleteFieldNote = (id: string) => {
+    setPendingDeleteId(id);
+  };
+
+  const confirmDeleteFieldNote = async () => {
+    if (!pendingDeleteId) return;
+    const id = pendingDeleteId;
+    setPendingDeleteId(null);
+    if (pendingNotes.some(note => note.id === id)) {
+      try {
+        savePendingNotes(readPendingNotes().filter(note => note.id !== id));
+        setFieldNotes(current => current.filter(note => note.id !== id));
+        setSnackbar({ open: true, message: 'Brouillon local supprimé', severity: 'success' });
+      } catch (error) {
+        setSyncError(error instanceof Error ? error.message : 'Impossible de supprimer le brouillon local.');
+        setSnackbar({ open: true, message: 'Le brouillon local n’a pas pu être supprimé.', severity: 'error' });
+      }
+      return;
+    }
+    try {
+      await api.delete(`/field-data/${id}`);
+      setSnackbar({
+        open: true,
+        message: 'Note supprimée',
+        severity: 'success'
+      });
+      loadFieldNotes();
+    } catch (error) {
+      console.error('Erreur:', error);
       setSnackbar({
         open: true,
         message: 'Erreur lors de la suppression',
@@ -218,12 +394,14 @@ const confirmDeleteFieldNote = async () => {
     );
   }
 
+  const pendingCount = pendingNotes.length;
+
   return (
-    <Container maxWidth="xl" sx={{ mt: 4, mb: 4 }}>
+    <Container maxWidth="xl" sx={{ mt: { xs: 2, md: 4 }, mb: { xs: 2, md: 4 }, px: { xs: 1, sm: 2 } }}>
       {/* En-tête */}
-      <Paper sx={{ p: 3, mb: 3 }}>
+      <Paper sx={{ p: { xs: 2, sm: 3 }, mb: 3 }}>
         <Grid container alignItems="center" justifyContent="space-between">
-          <Grid item>
+          <Grid item xs={12} md={7}>
             <Typography variant="h4" component="h1" gutterBottom>
               Données de Terrain
             </Typography>
@@ -232,12 +410,13 @@ const confirmDeleteFieldNote = async () => {
             </Typography>
           </Grid>
 
-          <Grid item>
-            <Box display="flex" gap={2}>
+          <Grid item xs={12} md="auto">
+            <Box display="flex" flexWrap="wrap" gap={1} sx={{ justifyContent: { xs: 'stretch', md: 'flex-end' }, mt: { xs: 1, md: 0 } }}>
               <Button
                 variant={showMap ? 'outlined' : 'contained'}
                 startIcon={<List />}
                 onClick={() => setShowMap(false)}
+                sx={{ minHeight: 44, flex: { xs: '1 1 5rem', md: '0 0 auto' } }}
               >
                 Liste
               </Button>
@@ -246,6 +425,7 @@ const confirmDeleteFieldNote = async () => {
                 variant={showMap ? 'contained' : 'outlined'}
                 startIcon={<Map />}
                 onClick={() => setShowMap(true)}
+                sx={{ minHeight: 44, flex: { xs: '1 1 5rem', md: '0 0 auto' } }}
               >
                 Carte
               </Button>
@@ -254,12 +434,52 @@ const confirmDeleteFieldNote = async () => {
                 variant="contained"
                 startIcon={<Add />}
                 onClick={() => setShowCreateDialog(true)}
+                sx={{ minHeight: 44, flex: { xs: '1 1 100%', sm: '1 1 auto', md: '0 0 auto' } }}
               >
                 Nouvelle note
               </Button>
             </Box>
           </Grid>
         </Grid>
+
+        <Box sx={{ display: 'flex', alignItems: 'center', flexWrap: 'wrap', gap: 1, mt: 2 }}>
+          <Chip
+            icon={isOnline ? <CloudDone /> : <CloudOff />}
+            label={isOnline ? 'En ligne' : 'Hors ligne'}
+            color={isOnline ? 'success' : 'warning'}
+            variant="outlined"
+          />
+          {pendingCount > 0 && (
+            <Chip color="warning" label={`${pendingCount} note(s) en attente`} />
+          )}
+          {lastSync && (
+            <Typography variant="caption" color="textSecondary">
+              Dernière synchronisation : {new Date(lastSync).toLocaleString()}
+            </Typography>
+          )}
+          {pendingCount > 0 && (
+            <Button
+              variant="outlined"
+              size="small"
+              startIcon={<Sync />}
+              disabled={!isOnline || syncing}
+              onClick={() => void syncPendingNotes()}
+              sx={{ minHeight: 44, ml: { sm: 'auto' }, flex: { xs: '1 1 100%', sm: '0 0 auto' } }}
+            >
+              {syncing ? 'Synchronisation…' : `Synchroniser (${pendingCount})`}
+            </Button>
+          )}
+          {!isOnline && pendingCount > 0 && (
+            <Alert severity="warning" sx={{ width: '100%' }}>
+              Les notes en attente restent enregistrées sur cet appareil jusqu’au retour du réseau.
+            </Alert>
+          )}
+          {syncError && (
+            <Alert severity="error" role="alert" sx={{ width: '100%' }}>
+              {syncError}
+            </Alert>
+          )}
+        </Box>
 
         {/* Filtres */}
         <Box sx={{ mt: 3, p: 2, bgcolor: 'background.default', borderRadius: 1 }}>
@@ -391,6 +611,9 @@ const confirmDeleteFieldNote = async () => {
                         size="small"
                         sx={{ bgcolor: getTypeColor(note.type), color: 'white' }}
                       />
+                      {note.isPendingSync && (
+                        <Chip label="En attente de synchronisation" size="small" color="warning" variant="outlined" />
+                      )}
 
                       {note.location && (
                         <Chip
@@ -431,7 +654,7 @@ const confirmDeleteFieldNote = async () => {
                     )}
                   </CardContent>
 
-                  <CardActions>
+                  <CardActions sx={{ flexWrap: 'wrap', gap: 0.5 }}>
                     <Button
                       size="small"
                       onClick={() => navigate(`/field-notes/${note.id}`)}
@@ -575,6 +798,7 @@ const CreateFieldNoteDialog: React.FC<{
   projectId: string;
   onCreate: (data: any) => void;
 }> = ({ open, onClose, projectId, onCreate }) => {
+  const isMobile = useMediaQuery('(max-width:600px)');
   const [formData, setFormData] = useState({
     title: '',
     content: '',
@@ -619,7 +843,7 @@ const CreateFieldNoteDialog: React.FC<{
   };
 
   return (
-    <Dialog open={open} onClose={onClose} maxWidth="md" fullWidth>
+    <Dialog open={open} onClose={onClose} maxWidth="md" fullWidth fullScreen={isMobile} scroll="paper">
       <DialogTitle>Nouvelle note de terrain</DialogTitle>
       <DialogContent>
         <Box sx={{ mt: 2 }}>
@@ -676,7 +900,7 @@ const CreateFieldNoteDialog: React.FC<{
                     label="Latitude"
                     type="number"
                     fullWidth
-                    value={formData.location?.lat || ''}
+                    value={Number.isFinite(formData.location?.lat) ? formData.location?.lat : ''}
                     onChange={(e) => setFormData(prev => ({
                       ...prev,
                       location: {
@@ -691,7 +915,7 @@ const CreateFieldNoteDialog: React.FC<{
                     label="Longitude"
                     type="number"
                     fullWidth
-                    value={formData.location?.lng || ''}
+                    value={Number.isFinite(formData.location?.lng) ? formData.location?.lng : ''}
                     onChange={(e) => setFormData(prev => ({
                       ...prev,
                       location: {
@@ -722,9 +946,14 @@ const CreateFieldNoteDialog: React.FC<{
           </Grid>
         </Box>
       </DialogContent>
-      <DialogActions>
-        <Button onClick={onClose}>Annuler</Button>
-        <Button onClick={handleSubmit} variant="contained">
+      <DialogActions sx={{ flexWrap: 'wrap', gap: 1, p: 2 }}>
+        <Button onClick={onClose} sx={{ minHeight: 44, flex: { xs: '1 1 40%', sm: '0 0 auto' } }}>Annuler</Button>
+        <Button
+          onClick={handleSubmit}
+          variant="contained"
+          disabled={!formData.title.trim() || !formData.content.trim()}
+          sx={{ minHeight: 44, flex: { xs: '1 1 40%', sm: '0 0 auto' } }}
+        >
           Créer
         </Button>
       </DialogActions>

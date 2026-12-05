@@ -1,5 +1,10 @@
 // backend/tests/unit/summaryService.test.ts
-import { getDocumentSummary, getProjectSummaries } from '../../src/services/summaryService';
+import {
+  getDocumentSummary,
+  getDocumentSummaryTrace,
+  getProjectSummaries,
+  updateDocumentSummaryStatus,
+} from '../../src/services/summaryService';
 import {
   setupTestDatabase,
   teardownTestDatabase,
@@ -39,6 +44,81 @@ describe('SummaryService', () => {
 
       const summary = await getDocumentSummary('doc-1', 'file');
       expect(summary).toBe('Ceci est un résumé de test.');
+    });
+
+    test('Conserve la provenance du résumé comme suggestion', async () => {
+      const db = getTestDb();
+      await db('document_summaries').insert({
+        id: 'sum-trace',
+        documentId: 'doc-trace',
+        type: 'file',
+        summary: 'Résumé assisté.',
+        provider: 'ollama',
+        mode: 'local',
+        status: 'suggested',
+        createdAt: new Date().toISOString(),
+        updatedAt: new Date().toISOString(),
+      });
+
+      const trace = await getDocumentSummaryTrace('doc-trace', 'file');
+      expect(trace).toMatchObject({
+        summary: 'Résumé assisté.',
+        provider: 'ollama',
+        mode: 'local',
+        status: 'suggested',
+      });
+    });
+
+    test('Permet à un membre du projet de valider ou rejeter une suggestion', async () => {
+      const db = getTestDb();
+      await db('users').insert({
+        id: 'summary-member',
+        name: 'Membre',
+        email: 'summary-member@test.local',
+        password: 'test',
+        role: 'RESEARCHER',
+      });
+      await db('projects').insert({
+        id: 'summary-project',
+        title: 'Projet résumé',
+        description: '',
+        userId: 'summary-member',
+      });
+      await db('memos').insert({
+        id: 'summary-memo',
+        title: 'Mémo vérifiable',
+        content: 'Contenu source suffisamment explicite.',
+        userId: 'summary-member',
+        projectId: 'summary-project',
+        createdAt: new Date().toISOString(),
+        updatedAt: new Date().toISOString(),
+      });
+      await db('document_summaries').insert({
+        id: 'summary-status',
+        documentId: 'summary-memo',
+        type: 'memo',
+        summary: 'Suggestion à vérifier.',
+        provider: 'ollama',
+        mode: 'local',
+        status: 'suggested',
+        createdAt: new Date().toISOString(),
+        updatedAt: new Date().toISOString(),
+      });
+
+      const updated = await updateDocumentSummaryStatus(
+        'summary-memo',
+        'memo',
+        'summary-member',
+        'validated'
+      );
+      expect(updated).toBe(true);
+
+      const trace = await getDocumentSummaryTrace(
+        'summary-memo',
+        'memo',
+        'summary-member'
+      );
+      expect(trace?.status).toBe('validated');
     });
   });
 

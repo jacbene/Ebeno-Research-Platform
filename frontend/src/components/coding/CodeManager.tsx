@@ -10,6 +10,7 @@ import {
   FolderTree
 } from 'lucide-react';
 import { ConfirmModal } from '../ui/ConfirmModal';
+import { api } from '../../services/api';
 
 interface CodeManagerProps {
   projectId: string;
@@ -33,6 +34,7 @@ const CodeManager: React.FC<CodeManagerProps> = ({ projectId }) => {
   const [newCode, setNewCode] = useState({
     name: '',
     description: '',
+    examples: '',
     color: '#3b82f6',
     parentId: '',
   });
@@ -40,6 +42,7 @@ const CodeManager: React.FC<CodeManagerProps> = ({ projectId }) => {
   const [editForm, setEditForm] = useState({
     name: '',
     description: '',
+    examples: '',
     color: '#3b82f6',
     parentId: '',
   });
@@ -65,6 +68,7 @@ const CodeManager: React.FC<CodeManagerProps> = ({ projectId }) => {
       setNewCode({
         name: '',
         description: '',
+        examples: '',
         color: '#3b82f6',
         parentId: '',
       });
@@ -87,6 +91,25 @@ const confirmDeleteCode = async () => {
   if (!pendingDeleteId) return;
   await deleteCode(pendingDeleteId);
   setPendingDeleteId(null);
+};
+
+const exportCodebook = async () => {
+  try {
+    const response = await api.get(`/codes/project/${projectId}/codebook/export`, {
+      responseType: 'blob',
+    });
+    const blob = new Blob([response.data], { type: 'text/csv;charset=utf-8' });
+    const url = window.URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = 'ebeno-codebook.csv';
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    window.URL.revokeObjectURL(url);
+  } catch (error) {
+    console.error('Erreur export codebook:', error);
+  }
 };
 
   const renderCodeTree = (parentId: string | null = null, level = 0) => {
@@ -126,6 +149,11 @@ const confirmDeleteCode = async () => {
                 {code.description && (
                   <div className="text-sm text-gray-600">{code.description}</div>
                 )}
+                {code.examples && (
+                  <div className="text-xs text-gray-500 mt-1">
+                    Exemples : {code.examples}
+                  </div>
+                )}
                 {code._count && (
                   <div className="text-xs text-gray-500">
                     {code._count.annotations} annotations
@@ -141,6 +169,7 @@ const confirmDeleteCode = async () => {
                   setEditForm({
                     name: code.name,
                     description: code.description || '',
+                    examples: code.examples || '',
                     color: code.color,
                     parentId: code.parentId || '',
                   });
@@ -181,6 +210,18 @@ const confirmDeleteCode = async () => {
                     value={editForm.description}
                     onChange={(e) => setEditForm(prev => ({ ...prev, description: e.target.value }))}
                     className="w-full px-3 py-2 border border-gray-300 rounded-lg"
+                    rows={2}
+                  />
+                </div>
+                <div>
+                  <label className="block text-sm font-medium text-gray-700 mb-1">
+                    Exemples d'utilisation
+                  </label>
+                  <textarea
+                    value={editForm.examples}
+                    onChange={(e) => setEditForm(prev => ({ ...prev, examples: e.target.value }))}
+                    className="w-full px-3 py-2 border border-gray-300 rounded-lg"
+                    placeholder="Passages typiques, cas d'inclusion ou limites"
                     rows={2}
                   />
                 </div>
@@ -268,13 +309,22 @@ const confirmDeleteCode = async () => {
             Créez et gérez vos codes pour analyser vos données
           </p>
         </div>
-        <button
-          onClick={() => setShowCreateForm(true)}
-          className="flex items-center space-x-2 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700"
-        >
-          <Plus className="h-4 w-4" />
-          <span>Nouveau code</span>
-        </button>
+        <div className="flex flex-wrap gap-2">
+          <button
+            type="button"
+            onClick={() => void exportCodebook()}
+            className="px-4 py-2 border border-gray-300 bg-white text-gray-700 rounded-lg hover:bg-gray-50"
+          >
+            Exporter le codebook
+          </button>
+          <button
+            onClick={() => setShowCreateForm(true)}
+            className="flex items-center space-x-2 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700"
+          >
+            <Plus className="h-4 w-4" />
+            <span>Nouveau code</span>
+          </button>
+        </div>
       </div>
 
       {/* Formulaire de création */}
@@ -324,6 +374,19 @@ const confirmDeleteCode = async () => {
                 value={newCode.description}
                 onChange={(e) => setNewCode(prev => ({ ...prev, description: e.target.value }))}
                 className="w-full px-3 py-2 border border-gray-300 rounded-lg"
+                rows={2}
+              />
+            </div>
+
+            <div>
+              <label className="block text-sm font-medium text-gray-700 mb-1">
+                Exemples d'utilisation
+              </label>
+              <textarea
+                value={newCode.examples}
+                onChange={(e) => setNewCode(prev => ({ ...prev, examples: e.target.value }))}
+                className="w-full px-3 py-2 border border-gray-300 rounded-lg"
+                placeholder="Passages typiques, cas d'inclusion ou limites"
                 rows={2}
               />
             </div>

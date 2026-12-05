@@ -36,6 +36,10 @@ export const clearTestDatabase = async (): Promise<void> => {
   if (!testDb) return;
 
   const tables = [
+    'document_codes',
+    'codes',
+    'field_notes',
+    'coded_segments',
     'ai_usage',
     'subscriptions',
     'organization_members',
@@ -191,6 +195,69 @@ async function createTables(db: Knex): Promise<void> {
     });
   }
 
+  if (!(await db.schema.hasTable('codes'))) {
+    await db.schema.createTable('codes', (table) => {
+      table.string('id').primary();
+      table.string('name').notNullable();
+      table.string('description');
+      table.text('examples').nullable();
+      table.string('color');
+      table.string('parentId').nullable();
+      table.string('projectId').notNullable();
+      table.string('userId').notNullable();
+      table.timestamp('createdAt').defaultTo(db.fn.now());
+      table.timestamp('updatedAt').defaultTo(db.fn.now());
+    });
+  }
+
+  if (!(await db.schema.hasTable('document_codes'))) {
+    await db.schema.createTable('document_codes', (table) => {
+      table.string('id').primary();
+      table.string('documentId').notNullable();
+      table.string('codeId').notNullable();
+      table.string('documentType').notNullable();
+      table.integer('startPosition');
+      table.integer('endPosition');
+      table.string('comment');
+      table.timestamp('createdAt').defaultTo(db.fn.now());
+      table.timestamp('updatedAt').defaultTo(db.fn.now());
+    });
+  }
+
+  if (!(await db.schema.hasTable('coded_segments'))) {
+    await db.schema.createTable('coded_segments', (table) => {
+      table.string('id').primary();
+      table.string('document_id').notNullable();
+      table.string('document_type').notNullable();
+      table.string('user_id').notNullable();
+      table.string('code_name').notNullable();
+      table.string('color').notNullable().defaultTo('#4A6CF7');
+      table.integer('start_offset').notNullable();
+      table.integer('end_offset').notNullable();
+      table.text('selected_text').notNullable();
+      table.timestamp('created_at').defaultTo(db.fn.now());
+    });
+  }
+
+  if (!(await db.schema.hasTable('field_notes'))) {
+    await db.schema.createTable('field_notes', (table) => {
+      table.string('id').primary();
+      table.string('title').notNullable();
+      table.text('content').notNullable();
+      table.string('type').notNullable().defaultTo('OBSERVATION');
+      table.text('location').nullable();
+      table.string('project_id').notNullable();
+      table.string('user_id').notNullable();
+      table.string('device_id').nullable();
+      table.boolean('is_synced').notNullable().defaultTo(true);
+      table.integer('sync_version').notNullable().defaultTo(1);
+      table.timestamp('created_at').defaultTo(db.fn.now());
+      table.timestamp('updated_at').defaultTo(db.fn.now());
+      table.index(['project_id']);
+      table.index(['created_at']);
+    });
+  }
+
   // ─────────────────────────────────────────────────────────────
   // memos
   // ─────────────────────────────────────────────────────────────
@@ -202,6 +269,11 @@ async function createTables(db: Knex): Promise<void> {
       table.string('language');
       table.string('userId').notNullable();
       table.string('projectId');
+      table.string('codeId').nullable();
+      table.string('sourceType').nullable();
+      table.string('sourceId').nullable();
+      table.integer('sourceStartOffset').nullable();
+      table.integer('sourceEndOffset').nullable();
       table.timestamp('createdAt').defaultTo(db.fn.now());
       table.timestamp('updatedAt').defaultTo(db.fn.now());
       table.timestamp('deletedAt').nullable();
@@ -258,6 +330,9 @@ async function createTables(db: Knex): Promise<void> {
       table.string('documentId').notNullable();
       table.string('type').notNullable();
       table.text('summary');
+      table.string('provider').nullable();
+      table.string('mode').nullable();
+      table.string('status').notNullable().defaultTo('suggested');
       table.timestamp('createdAt').defaultTo(db.fn.now());
       table.timestamp('updatedAt').defaultTo(db.fn.now());
     });

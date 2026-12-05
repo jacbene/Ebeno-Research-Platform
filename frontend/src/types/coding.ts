@@ -2,6 +2,7 @@ export interface Code {
     id: string;
     name: string;
     description?: string;
+    examples?: string;
     color: string;
     projectId: string;
     parentId?: string;
@@ -48,6 +49,7 @@ export interface Code {
   export interface CreateCodeInput {
     name: string;
     description?: string;
+    examples?: string;
     color?: string;
     parentId?: string;
   }

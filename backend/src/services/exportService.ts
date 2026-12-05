@@ -229,6 +229,8 @@ export const exportProject = async (
     entities,
     summaries,
     comments,
+    codedSegments,
+    codes,
   ] = await Promise.all([
     db('transcriptions').where({ projectId }).orderBy('createdAt', 'desc'),
     db('memos').where({ projectId }).orderBy('createdAt', 'desc'),
@@ -261,6 +263,14 @@ export const exportProject = async (
       )
       .whereNull('deletedAt')
       .catch(() => []),
+    db('coded_segments')
+      .where(function () {
+        this.whereIn('document_id', db('transcriptions').where({ projectId }).select('id'))
+          .orWhereIn('document_id', db('memos').where({ projectId }).select('id'))
+          .orWhereIn('document_id', db('project_files').where({ projectId }).select('id'));
+      })
+      .catch(() => []),
+    db('codes').where({ projectId }).catch(() => []),
   ]);
 
   // 5. Créer le ZIP
@@ -281,6 +291,10 @@ export const exportProject = async (
     exported_at: new Date().toISOString(),
     exported_by: user?.email || null,
     language: lang,
+    format: {
+      name: 'ebeno-project-export',
+      version: '1.0',
+    },
     stats: {
       transcriptions: transcriptions.length,
       memos: memos.length,
@@ -289,6 +303,8 @@ export const exportProject = async (
       entities: entities.length,
       summaries: summaries.length,
       comments: comments.length,
+      codedSegments: codedSegments.length,
+      codes: codes.length,
     },
   };
   zip.addFile(
@@ -300,6 +316,8 @@ export const exportProject = async (
   const statsLines = [
     `- ${S.transcriptions} : ${transcriptions.length}`,
     `- ${S.memos} : ${memos.length}`,
+    `- Codes hiérarchiques : ${codes.length}`,
+    `- Segments codés : ${codedSegments.length}`,
     `- ${S.collaborativeDocs} : ${collabDocs.length}`,
     `- ${S.files} : ${files.length}`,
     `- ${S.entities} : ${entities.length}`,
@@ -330,6 +348,7 @@ ${S.generatedBy}
       const suffix = idx > 0 ? `_${idx}` : '';
       const fileName = `${safeName(t.title, 'sans_titre')}${suffix}.txt`;
       const content = `${S.title}: ${t.title}
+Document-ID: ${t.id}
 Status: ${t.status}
 Language: ${t.language || 'inconnue'}
 Date: ${t.createdAt}
@@ -347,8 +366,13 @@ ${t.transcriptText || '(Aucun texte)'}`;
       const suffix = idx > 0 ? `_${idx}` : '';
       const fileName = `${safeName(m.title, 'sans_titre')}${suffix}.txt`;
       const content = `${m.title}
+Memo-ID: ${m.id}
 Date: ${m.createdAt}
 Language: ${m.language || 'inconnue'}
+Code-ID: ${m.codeId || 'aucun'}
+Source-Type: ${m.sourceType || 'aucune'}
+Source-ID: ${m.sourceId || 'aucun'}
+Source-Positions: ${m.sourceStartOffset ?? ''}-${m.sourceEndOffset ?? ''}
 
 ---
 
@@ -421,6 +445,95 @@ URL : ${f.filePath}`;
       Buffer.from(JSON.stringify(comments, null, 2), 'utf-8')
     );
   }
+
+  // 5.10 Codebook et segments traçables
+  const sourceTitleById = new Map<string, string>();
+  transcriptions.forEach((source: any) => sourceTitleById.set(source.id, source.title || 'Transcription'));
+  memos.forEach((source: any) => sourceTitleById.set(source.id, source.title || 'Mémo'));
+  files.forEach((source: any) => sourceTitleById.set(source.id, source.fileName || 'Fichier'));
+
+  const traceableSegments = codedSegments.map((segment: any) => ({
+    id: segment.id,
+    codeName: segment.code_name,
+    color: segment.color,
+    sourceType: segment.document_type,
+    sourceId: segment.document_id,
+    sourceTitle: sourceTitleById.get(segment.document_id) || null,
+    startOffset: segment.start_offset,
+    endOffset: segment.end_offset,
+    selectedText: segment.selected_text,
+    createdAt: segment.created_at,
+  }));
+
+  zip.addFile(
+    `${projectFolder}/analyse/coded_segments.json`,
+    Buffer.from(JSON.stringify(traceableSegments, null, 2), 'utf-8')
+  );
+  zip.addFile(
+    `${projectFolder}/analyse/codes.json`,
+    Buffer.from(JSON.stringify(codes, null, 2), 'utf-8')
+  );
+
+  const escapeCsv = (value: unknown) =>
+    `"${String(value ?? '').replace(/"/g, '""').replace(/\r/g, ' ').replace(/\n/g, ' ')}"`;
+  const codebookRows: string[][] = [[
+    'code_id',
+    'code_name',
+    'description',
+    'examples',
+    'parent_code_id',
+    'color',
+  ]];
+  codes.forEach((code: any) => {
+    codebookRows.push([
+      escapeCsv(code.id),
+      escapeCsv(code.name),
+      escapeCsv(code.description),
+      escapeCsv(code.examples),
+      escapeCsv(code.parentId),
+      escapeCsv(code.color),
+    ]);
+  });
+  zip.addFile(
+    `${projectFolder}/analyse/codebook.csv`,
+    Buffer.from(`\ufeff${codebookRows.map(row => row.join(';')).join('\n')}`, 'utf-8')
+  );
+
+  const traceManifest = {
+    format: 'ebeno-analysis-trace',
+    version: '1.0',
+    projectId,
+    exportedAt: new Date().toISOString(),
+    sources: {
+      transcriptions: transcriptions.map((source: any) => ({
+        id: source.id,
+        title: source.title,
+        type: 'transcription',
+      })),
+      memos: memos.map((source: any) => ({
+        id: source.id,
+        title: source.title,
+        type: 'memo',
+      })),
+      files: files.map((source: any) => ({
+        id: source.id,
+        title: source.fileName,
+        type: 'file',
+      })),
+    },
+    memoLinks: memos.map((memo: any) => ({
+      memoId: memo.id,
+      codeId: memo.codeId || null,
+      sourceType: memo.sourceType || null,
+      sourceId: memo.sourceId || null,
+      startOffset: memo.sourceStartOffset ?? null,
+      endOffset: memo.sourceEndOffset ?? null,
+    })),
+  };
+  zip.addFile(
+    `${projectFolder}/analyse/trace_manifest.json`,
+    Buffer.from(JSON.stringify(traceManifest, null, 2), 'utf-8')
+  );
 
   const zipBuffer = zip.toBuffer();
 

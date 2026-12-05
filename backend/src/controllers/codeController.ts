@@ -3,6 +3,28 @@ import { Request, Response } from 'express';
 import { db } from '../db/knex';
 import { generateThematicAnalysis } from '../services/thematicAnalysisService';
 
+const canAccessProject = async (projectId: string | null | undefined, userId: string) =>
+  !!projectId && !!await db('project_members').where({ projectId, userId }).first();
+
+const getDocument = async (documentId: string, documentType: string) => {
+  if (documentType === 'transcription') {
+    return db('transcriptions').where({ id: documentId }).first();
+  }
+  if (documentType === 'memo') {
+    return db('memos').where({ id: documentId }).first();
+  }
+  if (documentType === 'file') {
+    return db('project_files').where({ id: documentId }).first();
+  }
+  return undefined;
+};
+
+const getDocumentText = (document: any, documentType: string) => {
+  if (documentType === 'transcription') return document?.transcriptText || '';
+  if (documentType === 'memo') return document?.content || '';
+  return document?.extractedText || '';
+};
+
 // ✅ Récupérer tous les segments codés d'un document
 export const getCodedSegments = async (req: Request, res: Response) => {
   try {
@@ -12,8 +34,13 @@ export const getCodedSegments = async (req: Request, res: Response) => {
     if (!['transcription', 'memo', 'file'].includes(documentType)) {
       return res.status(400).json({ error: 'Type de document invalide' });
     }
+    const document = await getDocument(documentId, documentType);
+    if (!document) return res.status(404).json({ error: 'Document introuvable' });
+    if (!await canAccessProject(document.projectId, userId)) {
+      return res.status(403).json({ error: 'Accès non autorisé' });
+    }
     const segments = await db('coded_segments')
-      .where({ document_id: documentId, document_type: documentType, user_id: userId })
+      .where({ document_id: documentId, document_type: documentType })
       .orderBy('start_offset', 'asc');
     return res.json({ success: true, segments });
   } catch (error: any) {
@@ -42,8 +69,19 @@ export const addCodedSegment = async (req: Request, res: Response) => {
     if (!selectedText?.trim()) {
       return res.status(400).json({ error: 'Texte sélectionné requis' });
     }
+    const document = await getDocument(documentId, documentType);
+    if (!document) return res.status(404).json({ error: 'Document introuvable' });
+    if (!await canAccessProject(document.projectId, userId)) {
+      return res.status(403).json({ error: 'Accès non autorisé' });
+    }
 
-    const id = Date.now().toString();
+    const documentText = getDocumentText(document, documentType);
+    const slice = documentText.substring(start, end);
+    if (!documentText || slice !== String(selectedText).trim()) {
+      return res.status(400).json({ error: 'Le texte sélectionné ne correspond plus à sa source' });
+    }
+
+    const id = `${Date.now()}-${Math.random().toString(36).slice(2, 10)}`;
     await db('coded_segments').insert({
       id,
       document_id: documentId,
@@ -67,7 +105,15 @@ export const deleteCodedSegment = async (req: Request, res: Response) => {
   try {
     const { id } = req.params;
     const userId = (req as any).user?.id;
-    await db('coded_segments').where({ id, user_id: userId }).delete();
+    if (!userId) return res.status(401).json({ error: 'Non authentifié' });
+    const segment = await db('coded_segments').where({ id }).first();
+    if (!segment) return res.status(404).json({ error: 'Segment introuvable' });
+    if (segment.user_id !== userId) return res.status(403).json({ error: 'Seul l’auteur du segment peut le supprimer' });
+    const document = await getDocument(segment.document_id, segment.document_type);
+    if (!document || !await canAccessProject(document.projectId, userId)) {
+      return res.status(403).json({ error: 'Accès non autorisé' });
+    }
+    await db('coded_segments').where({ id }).delete();
     return res.json({ success: true });
   } catch (error: any) {
     return res.status(500).json({ error: error.message });
@@ -240,10 +286,32 @@ export const getInterCaseComparison = async (req: Request, res: Response) => {
     const userId = (req as any).user?.id;
     if (!userId) return res.status(401).json({ error: 'Non authentifié' });
 
+    const project = await db('projects').where({ id: projectId }).first();
+    const isOwner = project?.userId === userId;
     const isMember = await db('project_members').where({ projectId, userId }).first();
-    if (!isMember) return res.status(403).json({ error: 'Accès non autorisé' });
+    if (!isOwner && !isMember) return res.status(403).json({ error: 'Accès non autorisé' });
 
-    const cases = await db('coded_segments')
+    const projectCases = await db('transcriptions')
+      .where({ projectId })
+      .select('id', 'title', 'createdAt');
+    const caseMap = new Map<string, {
+      id: string;
+      title: string;
+      createdAt: unknown;
+      counts: Record<string, number>;
+    }>(
+      projectCases.map((sourceCase) => [
+        sourceCase.id,
+        {
+          id: sourceCase.id,
+          title: sourceCase.title || 'Source sans titre',
+          createdAt: sourceCase.createdAt,
+          counts: {},
+        },
+      ])
+    );
+
+    const codedCases = await db('coded_segments')
       .join('transcriptions', 'coded_segments.document_id', 'transcriptions.id')
       .where('transcriptions.projectId', projectId)
       .where('coded_segments.document_type', 'transcription')
@@ -255,25 +323,12 @@ export const getInterCaseComparison = async (req: Request, res: Response) => {
       );
 
     const codeSet = new Set<string>();
-    const caseMap = new Map<string, {
-      id: string;
-      title: string;
-      createdAt: unknown;
-      counts: Record<string, number>;
-    }>();
-
-    cases.forEach((row) => {
+    codedCases.forEach((row) => {
       codeSet.add(row.code_name);
-      if (!caseMap.has(row.document_id)) {
-        caseMap.set(row.document_id, {
-          id: row.document_id,
-          title: row.case_title || 'Source sans titre',
-          createdAt: row.case_created_at,
-          counts: {},
-        });
+      if (caseMap.has(row.document_id)) {
+        const sourceCase = caseMap.get(row.document_id)!;
+        sourceCase.counts[row.code_name] = (sourceCase.counts[row.code_name] || 0) + 1;
       }
-      const sourceCase = caseMap.get(row.document_id)!;
-      sourceCase.counts[row.code_name] = (sourceCase.counts[row.code_name] || 0) + 1;
     });
 
     const codes = Array.from(codeSet).sort((a, b) => a.localeCompare(b));
@@ -284,6 +339,78 @@ export const getInterCaseComparison = async (req: Request, res: Response) => {
     return res.json({ success: true, codes, cases: comparison });
   } catch (error: any) {
     console.error('Erreur getInterCaseComparison:', error);
+    return res.status(500).json({ error: error.message });
+  }
+};
+
+export const exportInterCaseComparison = async (req: Request, res: Response) => {
+  try {
+    const { projectId } = req.params;
+    const userId = (req as any).user?.id;
+    if (!userId) return res.status(401).json({ error: 'Non authentifié' });
+
+    const project = await db('projects').where({ id: projectId }).first();
+    const isOwner = project?.userId === userId;
+    const isMember = await db('project_members').where({ projectId, userId }).first();
+    if (!isOwner && !isMember) return res.status(403).json({ error: 'Accès non autorisé' });
+
+    const projectCases = await db('transcriptions')
+      .where({ projectId })
+      .select('id', 'title');
+    const rows = await db('coded_segments')
+      .join('transcriptions', 'coded_segments.document_id', 'transcriptions.id')
+      .where('transcriptions.projectId', projectId)
+      .where('coded_segments.document_type', 'transcription')
+      .select(
+        'coded_segments.code_name',
+        'coded_segments.document_id',
+        'coded_segments.selected_text',
+        'coded_segments.start_offset',
+        'coded_segments.end_offset',
+        'transcriptions.title as case_title'
+      );
+
+    const codeNames = Array.from(new Set(rows.map(row => row.code_name))).sort((a, b) => a.localeCompare(b));
+    const escapeCsv = (value: unknown) =>
+      `"${String(value ?? '').replace(/"/g, '""').replace(/\r/g, ' ').replace(/\n/g, ' ')}"`;
+    const csvRows: string[][] = [[
+      'source_id',
+      'source_title',
+      ...codeNames,
+      'code',
+      'selected_text',
+      'start_offset',
+      'end_offset',
+    ]];
+
+    for (const sourceCase of projectCases) {
+      const counts = new Map<string, number>();
+      for (const row of rows.filter(row => row.document_id === sourceCase.id)) {
+        counts.set(row.code_name, (counts.get(row.code_name) || 0) + 1);
+      }
+      csvRows.push([
+        escapeCsv(sourceCase.id),
+        escapeCsv(sourceCase.title),
+        ...codeNames.map(code => escapeCsv(counts.get(code) || 0)),
+        '', '', '', '',
+      ]);
+      for (const row of rows.filter(row => row.document_id === sourceCase.id)) {
+        csvRows.push([
+          escapeCsv(sourceCase.id),
+          escapeCsv(sourceCase.title),
+          ...codeNames.map(() => ''),
+          escapeCsv(row.code_name),
+          escapeCsv(row.selected_text),
+          escapeCsv(row.start_offset),
+          escapeCsv(row.end_offset),
+        ]);
+      }
+    }
+
+    res.setHeader('Content-Type', 'text/csv; charset=utf-8');
+    res.setHeader('Content-Disposition', 'attachment; filename="ebeno-inter-case-comparison.csv"');
+    res.send(`\ufeff${csvRows.map(row => row.join(';')).join('\n')}`);
+  } catch (error: any) {
     return res.status(500).json({ error: error.message });
   }
 };

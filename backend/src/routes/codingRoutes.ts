@@ -7,7 +7,8 @@ import {
   assignCodeToDocument,
   removeCodeFromDocument,
   getDocumentCodes,
-  getCodeFrequencies
+  getCodeFrequencies,
+  exportCodebook
 } from '../controllers/codingController';
 import { authenticate } from '../middleware/auth';
 
@@ -15,6 +16,7 @@ const router = Router();
 
 // Routes pour les codes (CRUD)
 router.get('/project/:projectId', authenticate, getCodes);
+router.get('/project/:projectId/codebook/export', authenticate, exportCodebook);
 router.post('/project/:projectId', authenticate, createCode);
 router.put('/project/:projectId/code/:codeId', authenticate, updateCode);
 router.delete('/project/:projectId/code/:codeId', authenticate, deleteCode);

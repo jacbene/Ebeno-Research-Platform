@@ -45,6 +45,7 @@ interface Message {
   model?: string;
   tokens?: number;
   sources?: Source[];
+  status?: 'suggested' | 'validated' | 'user';
   createdAt: string;
 }
 
@@ -162,6 +163,7 @@ const ChatPage: React.FC = () => {
         model: data.model,
         tokens: data.tokens,
         sources: (data.sources || []) as Source[],
+        status: 'suggested',
         createdAt: new Date().toISOString(),
       };
       setMessages((prev) => [...prev, assistantMsg]);
@@ -723,6 +725,9 @@ const saveToProject = async () => {
 
                 {m.model && (
                   <div className="message-meta">
+                    {m.role === 'assistant' && (
+                      <span className="model-badge">Suggestion IA — à vérifier</span>
+                    )}
                     <span className={`model-badge model-${m.model}`}>
                       {m.model === 'fallback' ? '⚠️ indisponible' : m.model}
                     </span>

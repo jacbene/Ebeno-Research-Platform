@@ -47,8 +47,9 @@ export const createFieldNote = async (req: Request, res: Response) => {
       return res.status(400).json({ error: 'Titre et contenu requis' });
     }
 
+    const requestedId = typeof req.body.id === 'string' ? req.body.id.trim() : '';
     const note = {
-      id: crypto.randomUUID(),
+      id: requestedId || crypto.randomUUID(),
       title: String(title).trim(),
       content: String(content).trim(),
       type: ['OBSERVATION', 'INTERVIEW', 'REFLECTION', 'PHOTO', 'AUDIO', 'VIDEO', 'DOCUMENT'].includes(type) ? type : 'OBSERVATION',
@@ -59,8 +60,14 @@ export const createFieldNote = async (req: Request, res: Response) => {
       is_synced: true,
       sync_version: 1,
     };
-    await db('field_notes').insert(note);
-    res.status(201).json({ success: true, data: { ...note, location: parseLocation(note.location) } });
+    await db('field_notes').insert(note).onConflict('id').ignore();
+
+    const saved = await db('field_notes')
+      .where({ id: note.id, project_id: projectId, user_id: userId })
+      .first();
+    if (!saved) return res.status(409).json({ error: 'Identifiant de note déjà utilisé' });
+
+    res.status(201).json({ success: true, data: { ...saved, location: parseLocation(saved.location) } });
   } catch (error: any) {
     res.status(500).json({ error: error.message });
   }
@@ -71,15 +78,28 @@ export const updateFieldNote = async (req: Request, res: Response) => {
     const userId = (req as any).user?.id;
     const note = await db('field_notes').where({ id: req.params.id, user_id: userId }).first();
     if (!note) return res.status(404).json({ error: 'Note introuvable' });
+    if (!await canAccessProject(note.project_id, userId)) return res.status(403).json({ error: 'Accès non autorisé' });
 
     const updates: Record<string, unknown> = {
       updated_at: new Date().toISOString(),
       is_synced: true,
       sync_version: Number(note.sync_version || 1) + 1,
     };
-    if (req.body.title !== undefined) updates.title = String(req.body.title).trim();
-    if (req.body.content !== undefined) updates.content = String(req.body.content).trim();
-    if (req.body.type !== undefined) updates.type = req.body.type;
+    if (req.body.title !== undefined) {
+      const title = String(req.body.title).trim();
+      if (!title) return res.status(400).json({ error: 'Titre requis' });
+      updates.title = title;
+    }
+    if (req.body.content !== undefined) {
+      const content = String(req.body.content).trim();
+      if (!content) return res.status(400).json({ error: 'Contenu requis' });
+      updates.content = content;
+    }
+    if (req.body.type !== undefined) {
+      updates.type = ['OBSERVATION', 'INTERVIEW', 'REFLECTION', 'PHOTO', 'AUDIO', 'VIDEO', 'DOCUMENT'].includes(req.body.type)
+        ? req.body.type
+        : 'OBSERVATION';
+    }
     if (req.body.location !== undefined) {
       updates.location = req.body.location?.lat !== undefined && req.body.location?.lng !== undefined
         ? JSON.stringify(req.body.location)
@@ -97,8 +117,10 @@ export const updateFieldNote = async (req: Request, res: Response) => {
 export const deleteFieldNote = async (req: Request, res: Response) => {
   try {
     const userId = (req as any).user?.id;
-    const deleted = await db('field_notes').where({ id: req.params.id, user_id: userId }).delete();
-    if (!deleted) return res.status(404).json({ error: 'Note introuvable' });
+    const note = await db('field_notes').where({ id: req.params.id, user_id: userId }).first();
+    if (!note) return res.status(404).json({ error: 'Note introuvable' });
+    if (!await canAccessProject(note.project_id, userId)) return res.status(403).json({ error: 'Accès non autorisé' });
+    await db('field_notes').where({ id: req.params.id }).delete();
     res.json({ success: true });
   } catch (error: any) {
     res.status(500).json({ error: error.message });
@@ -111,15 +133,28 @@ export const syncFieldNotes = async (req: Request, res: Response) => {
     const { projectId } = req.params;
     if (!await canAccessProject(projectId, userId)) return res.status(403).json({ error: 'Accès non autorisé' });
     const notes = Array.isArray(req.body.notes) ? req.body.notes : [];
+
+    for (const note of notes) {
+      const id = typeof note?.id === 'string' ? note.id.trim() : '';
+      if (!id) continue;
+      const existing = await db('field_notes').where({ id }).first();
+      if (existing && (existing.project_id !== projectId || existing.user_id !== userId)) {
+        return res.status(409).json({ error: 'Identifiant de note déjà utilisé dans un autre projet ou par un autre utilisateur' });
+      }
+    }
+
     let imported = 0;
 
     for (const note of notes) {
       if (!String(note.title || '').trim() || !String(note.content || '').trim()) continue;
+      const id = String(note.id || crypto.randomUUID());
       await db('field_notes').insert({
-        id: String(note.id || crypto.randomUUID()),
+        id,
         title: String(note.title).trim(),
         content: String(note.content).trim(),
-        type: note.type || 'OBSERVATION',
+        type: ['OBSERVATION', 'INTERVIEW', 'REFLECTION', 'PHOTO', 'AUDIO', 'VIDEO', 'DOCUMENT'].includes(note.type)
+          ? note.type
+          : 'OBSERVATION',
         location: note.location?.lat !== undefined && note.location?.lng !== undefined ? JSON.stringify(note.location) : null,
         project_id: projectId,
         user_id: userId,
@@ -127,15 +162,12 @@ export const syncFieldNotes = async (req: Request, res: Response) => {
         is_synced: true,
         sync_version: Number(note.syncVersion || 1),
         created_at: note.createdAt ? new Date(note.createdAt) : new Date(),
-      }).onConflict('id').merge({
-        title: String(note.title).trim(),
-        content: String(note.content).trim(),
-        type: note.type || 'OBSERVATION',
-        location: note.location?.lat !== undefined && note.location?.lng !== undefined ? JSON.stringify(note.location) : null,
-        is_synced: true,
-        sync_version: Number(note.syncVersion || 1),
-        updated_at: new Date().toISOString(),
-      });
+      }).onConflict('id').ignore();
+
+      const saved = await db('field_notes')
+        .where({ id, project_id: projectId, user_id: userId })
+        .first();
+      if (!saved) return res.status(409).json({ error: 'Identifiant de note déjà utilisé' });
       imported++;
     }
     res.json({ success: true, imported });

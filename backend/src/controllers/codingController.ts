@@ -6,6 +6,7 @@ type Code = {
   id: string;
   name: string;
   description?: string;
+  examples?: string;
   color?: string;
   projectId: string;
   userId: string;
@@ -14,6 +15,12 @@ type Code = {
 };
 
 type DocumentType = 'transcription' | 'file' | 'memo';
+
+const canAccessProject = async (projectId: string, userId: string): Promise<boolean> => {
+  const project = await db('projects').where({ id: projectId }).first();
+  if (project?.userId === userId) return true;
+  return !!await db('project_members').where({ projectId, userId }).first();
+};
 
 // ====== CRUD Codes ======
 
@@ -27,8 +34,12 @@ export const getCodes = async (req: Request, res: Response) => {
       return res.status(400).json({ error: 'projectId est requis' });
     }
 
+    if (!await canAccessProject(projectId, userId)) {
+      return res.status(403).json({ error: 'Accès non autorisé' });
+    }
+
     const codes = await db('codes')
-      .where({ projectId, userId })
+      .where({ projectId })
       .orderBy('name', 'asc')
       .select('*');
 
@@ -44,10 +55,13 @@ export const createCode = async (req: Request, res: Response) => {
   try {
     const userId = (req as any).user?.id;
     const { projectId } = req.params;
-    const { name, description, color, parentId } = req.body;
+    const { name, description, examples, color, parentId } = req.body;
 
     if (!projectId) {
       return res.status(400).json({ error: 'projectId est requis' });
+    }
+    if (!await canAccessProject(projectId, userId)) {
+      return res.status(403).json({ error: 'Accès non autorisé' });
     }
     if (!name || name.trim().length < 2) {
       return res.status(400).json({ error: 'Le nom du code est requis (2 caractères min)' });
@@ -55,7 +69,7 @@ export const createCode = async (req: Request, res: Response) => {
 
     if (parentId) {
       const parent = await db('codes')
-        .where({ id: parentId, projectId, userId })
+        .where({ id: parentId, projectId })
         .first();
       if (!parent) {
         return res.status(400).json({ error: 'Le code parent est invalide' });
@@ -64,7 +78,7 @@ export const createCode = async (req: Request, res: Response) => {
 
     // Vérifier si le code existe déjà dans le projet
     const existing = await db('codes')
-      .where({ projectId, userId, name: name.trim() })
+      .where({ projectId, name: name.trim() })
       .first();
 
     if (existing) {
@@ -76,6 +90,7 @@ export const createCode = async (req: Request, res: Response) => {
       id,
       name: name.trim(),
       description: description?.trim() || '',
+      examples: examples?.trim() || '',
       color: color || '#4A6CF7',
       parentId: parentId || null,
       projectId,
@@ -98,10 +113,14 @@ export const updateCode = async (req: Request, res: Response) => {
   try {
     const userId = (req as any).user?.id;
     const { projectId, codeId } = req.params;
-    const { name, description, color, parentId } = req.body;
+    const { name, description, examples, color, parentId } = req.body;
+
+    if (!await canAccessProject(projectId, userId)) {
+      return res.status(403).json({ error: 'Accès non autorisé' });
+    }
 
     const code = await db('codes')
-      .where({ id: codeId, projectId, userId })
+      .where({ id: codeId, projectId })
       .first();
 
     if (!code) {
@@ -111,6 +130,7 @@ export const updateCode = async (req: Request, res: Response) => {
     const updates: any = {};
     if (name !== undefined) updates.name = name.trim();
     if (description !== undefined) updates.description = description.trim();
+    if (examples !== undefined) updates.examples = examples.trim();
     if (color !== undefined) updates.color = color;
     if (parentId !== undefined) {
       if (parentId === codeId) {
@@ -118,7 +138,7 @@ export const updateCode = async (req: Request, res: Response) => {
       }
       if (parentId) {
         const parent = await db('codes')
-          .where({ id: parentId, projectId, userId })
+          .where({ id: parentId, projectId })
           .first();
         if (!parent) {
           return res.status(400).json({ error: 'Le code parent est invalide' });
@@ -131,7 +151,7 @@ export const updateCode = async (req: Request, res: Response) => {
             return res.status(400).json({ error: 'Une boucle dans la hiérarchie est interdite' });
           }
           visited.add(currentParentId);
-          const ancestor = await db('codes').where({ id: currentParentId, projectId, userId }).first();
+          const ancestor = await db('codes').where({ id: currentParentId, projectId }).first();
           if (!ancestor) break;
           currentParentId = ancestor.parentId;
         }
@@ -158,8 +178,12 @@ export const deleteCode = async (req: Request, res: Response) => {
     const userId = (req as any).user?.id;
     const { projectId, codeId } = req.params;
 
+    if (!await canAccessProject(projectId, userId)) {
+      return res.status(403).json({ error: 'Accès non autorisé' });
+    }
+
     const code = await db('codes')
-      .where({ id: codeId, projectId, userId })
+      .where({ id: codeId, projectId })
       .first();
 
     if (!code) {
@@ -337,9 +361,13 @@ export const getCodeFrequencies = async (req: Request, res: Response) => {
     const userId = (req as any).user?.id;
     const { projectId } = req.params;
 
+    if (!await canAccessProject(projectId, userId)) {
+      return res.status(403).json({ error: 'Accès non autorisé' });
+    }
+
     const codes = await db('codes')
       .leftJoin('document_codes', 'codes.id', 'document_codes.codeId')
-      .where({ 'codes.projectId': projectId, 'codes.userId': userId })
+      .where({ 'codes.projectId': projectId })
       .groupBy('codes.id')
       .select(
         'codes.*',
@@ -350,6 +378,120 @@ export const getCodeFrequencies = async (req: Request, res: Response) => {
     res.json({ success: true, data: codes });
   } catch (error: any) {
     console.error('Erreur getCodeFrequencies:', error);
+    res.status(500).json({ error: error.message || 'Erreur serveur' });
+  }
+};
+
+export const exportCodebook = async (req: Request, res: Response) => {
+  try {
+    const userId = (req as any).user?.id;
+    const { projectId } = req.params;
+    if (!await canAccessProject(projectId, userId)) {
+      return res.status(403).json({ error: 'Accès non autorisé' });
+    }
+
+    const codes = await db('codes')
+      .where({ projectId })
+      .orderBy('name', 'asc')
+      .select('*');
+    const parentIds = new Set(codes.map(code => code.parentId).filter(Boolean));
+    const parentNames = new Map(
+      codes.filter(code => parentIds.has(code.id)).map(code => [code.id, code.name])
+    );
+
+    const segments = await db('coded_segments')
+      .leftJoin('transcriptions', function () {
+        this.on('coded_segments.document_id', '=', 'transcriptions.id')
+          .andOnVal('coded_segments.document_type', '=', 'transcription');
+      })
+      .leftJoin('memos', function () {
+        this.on('coded_segments.document_id', '=', 'memos.id')
+          .andOnVal('coded_segments.document_type', '=', 'memo');
+      })
+      .leftJoin('project_files', function () {
+        this.on('coded_segments.document_id', '=', 'project_files.id')
+          .andOnVal('coded_segments.document_type', '=', 'file');
+      })
+      .where(function () {
+        this.where('transcriptions.projectId', projectId)
+          .orWhere('memos.projectId', projectId)
+          .orWhere('project_files.projectId', projectId);
+      })
+      .select(
+        'coded_segments.code_name',
+        'coded_segments.document_type',
+        'coded_segments.document_id',
+        'coded_segments.selected_text',
+        'coded_segments.start_offset',
+        'coded_segments.end_offset',
+        'transcriptions.title as transcription_title',
+        'memos.title as memo_title',
+        'project_files.fileName as file_title'
+      );
+
+    const escapeCsv = (value: unknown) =>
+      `"${String(value ?? '').replace(/"/g, '""').replace(/\r/g, ' ').replace(/\n/g, ' ')}"`;
+    const rows: string[][] = [[
+      'code_id',
+      'code_name',
+      'description',
+      'examples',
+      'parent_code',
+      'color',
+      'source_type',
+      'source_id',
+      'source_title',
+      'selected_text',
+      'start_offset',
+      'end_offset',
+    ]];
+
+    for (const code of codes) {
+      const excerpts = segments.filter(segment =>
+        String(segment.code_name).trim().toLowerCase() === String(code.name).trim().toLowerCase()
+      );
+      if (excerpts.length === 0) {
+        rows.push([
+          escapeCsv(code.id),
+          escapeCsv(code.name),
+          escapeCsv(code.description),
+          escapeCsv(code.examples),
+          escapeCsv(code.parentId ? parentNames.get(code.parentId) || '' : ''),
+          escapeCsv(code.color),
+          '', '', '', '', '', '',
+        ]);
+        continue;
+      }
+
+      for (const segment of excerpts) {
+        const sourceTitle =
+          segment.document_type === 'transcription'
+            ? segment.transcription_title
+            : segment.document_type === 'memo'
+              ? segment.memo_title
+              : segment.file_title;
+        rows.push([
+          escapeCsv(code.id),
+          escapeCsv(code.name),
+          escapeCsv(code.description),
+          escapeCsv(code.examples),
+          escapeCsv(code.parentId ? parentNames.get(code.parentId) || '' : ''),
+          escapeCsv(code.color),
+          escapeCsv(segment.document_type),
+          escapeCsv(segment.document_id),
+          escapeCsv(sourceTitle),
+          escapeCsv(segment.selected_text),
+          escapeCsv(segment.start_offset),
+          escapeCsv(segment.end_offset),
+        ]);
+      }
+    }
+
+    res.setHeader('Content-Type', 'text/csv; charset=utf-8');
+    res.setHeader('Content-Disposition', 'attachment; filename="ebeno-codebook.csv"');
+    res.send(`\ufeff${rows.map(row => row.join(';')).join('\n')}`);
+  } catch (error: any) {
+    console.error('Erreur export codebook:', error);
     res.status(500).json({ error: error.message || 'Erreur serveur' });
   }
 };

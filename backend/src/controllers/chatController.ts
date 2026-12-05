@@ -46,6 +46,7 @@ const publicMsg = (m: any) => ({
   model: m.model,
   tokens: m.tokens,
   sources: m.sources ? JSON.parse(m.sources) : [],
+  status: m.role === 'assistant' ? 'suggested' : 'user',
   createdAt: m.createdAt,
 });
 

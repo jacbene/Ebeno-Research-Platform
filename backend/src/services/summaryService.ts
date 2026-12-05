@@ -101,14 +101,20 @@ const generateHeuristicSummary = (text: string): string => {
  * ✅ Cascade intelligente :
  *   DeepSeek → OpenAI → Deepgram → Heuristique
  */
-const generateSummary = async (text: string): Promise<string> => {
+export interface SummaryProvenance {
+  summary: string;
+  provider: 'ollama' | 'deepseek' | 'openai' | 'deepgram' | 'heuristic';
+  mode: 'local' | 'cloud' | 'heuristic';
+}
+
+const generateSummary = async (text: string): Promise<SummaryProvenance> => {
   // ✅ 1. PRIORITÉ : Ollama (self-hosted)
   if (isOllamaConfigured() && isServiceAvailable(SERVICE_OLLAMA)) {
     try {
       logger.info('🦙 [summary] Tentative Ollama (local)...');
       const result = await summarizeWithOllama(text);
       recordSuccess(SERVICE_OLLAMA);
-      return result;
+      return { summary: result, provider: 'ollama', mode: 'local' };
     } catch (error: any) {
       recordFailure(SERVICE_OLLAMA, error);
       logger.warn(`⚠️ [summary] Ollama échoué, bascule: ${error.message}`);
@@ -121,7 +127,7 @@ const generateSummary = async (text: string): Promise<string> => {
       logger.info('🟣 [summary] Tentative DeepSeek...');
       const result = await generateSummaryWithDeepSeek(text);
       recordSuccess(SERVICE_DEEPSEEK);
-      return result;
+      return { summary: result, provider: 'deepseek', mode: 'cloud' };
     } catch (error: any) {
       recordFailure(SERVICE_DEEPSEEK, error);
       logger.warn(`⚠️ [summary] DeepSeek échoué, bascule vers OpenAI`);
@@ -138,7 +144,7 @@ const generateSummary = async (text: string): Promise<string> => {
       logger.info('🔵 [summary] Tentative OpenAI...');
       const result = await generateSummaryWithOpenAI(text);
       recordSuccess(SERVICE_OPENAI);
-      return result;
+      return { summary: result, provider: 'openai', mode: 'cloud' };
     } catch (error: any) {
       recordFailure(SERVICE_OPENAI, error);
       logger.warn(`⚠️ [summary] OpenAI échoué, bascule vers Deepgram`);
@@ -155,7 +161,7 @@ const generateSummary = async (text: string): Promise<string> => {
       logger.info('🟢 [summary] Tentative Deepgram...');
       const result = await generateSummaryWithDeepgram(text);
       recordSuccess(SERVICE_DEEPGRAM);
-      return result;
+      return { summary: result, provider: 'deepgram', mode: 'cloud' };
     } catch (error: any) {
       recordFailure(SERVICE_DEEPGRAM, error);
       logger.warn(`⚠️ [summary] Deepgram échoué, bascule vers heuristique`);
@@ -168,7 +174,11 @@ const generateSummary = async (text: string): Promise<string> => {
 
   // 4️⃣ Heuristique
   logger.info('🟠 [summary] Utilisation du résumé heuristique (fallback final)');
-  return generateHeuristicSummary(text);
+  return {
+    summary: generateHeuristicSummary(text),
+    provider: 'heuristic',
+    mode: 'heuristic',
+  };
 };
 
 /**
@@ -256,7 +266,7 @@ export const generateDocumentSummary = async (
   documentId: string,
   type: 'transcription' | 'memo' | 'file',
   userId: string
-): Promise<{ summary: string; quota?: { used: number; limit: number } }> => {
+): Promise<{ summary: string; provider?: string; mode?: string; status: 'suggested'; quota?: { used: number; limit: number } }> => {
 
   let text = '';
 
@@ -289,7 +299,7 @@ export const generateDocumentSummary = async (
   }
 
 if (!text || text.trim().length < 50) {
-  return { summary: 'Texte trop court pour générer un résumé.' };
+  return { summary: 'Texte trop court pour générer un résumé.', status: 'suggested' };
 }
 
 logger.info(`📝 [summary] Texte extrait : ${text.length} caractères`);
@@ -304,7 +314,8 @@ if (!quotaCheck.allowed) {
   throw err;
 }
 
-const summary = await generateSummary(text);
+const provenance = await generateSummary(text);
+const summary = provenance.summary;
 
   const existing = await db('document_summaries')
     .where({ documentId, type })
@@ -313,13 +324,22 @@ const summary = await generateSummary(text);
   if (existing) {
     await db('document_summaries')
       .where({ documentId, type })
-      .update({ summary, updatedAt: new Date().toISOString() });
+      .update({
+        summary,
+        provider: provenance.provider,
+        mode: provenance.mode,
+        status: 'suggested',
+        updatedAt: new Date().toISOString(),
+      });
   } else {
     await db('document_summaries').insert({
       id: Date.now().toString(),
       documentId,
       type,
       summary,
+      provider: provenance.provider,
+      mode: provenance.mode,
+      status: 'suggested',
       createdAt: new Date().toISOString(),
       updatedAt: new Date().toISOString(),
     });
@@ -330,6 +350,9 @@ const summary = await generateSummary(text);
 
 return {
     summary,
+    provider: provenance.provider,
+    mode: provenance.mode,
+    status: 'suggested',
     quota: { used: quotaCheck.used, limit: quotaCheck.limit },
   };
 };
@@ -340,6 +363,60 @@ export const getDocumentSummary = async (
 ): Promise<string | null> => {
   const record = await db('document_summaries').where({ documentId, type }).first();
   return record?.summary || null;
+};
+
+export const getDocumentSummaryTrace = async (
+  documentId: string,
+  type: string,
+  userId?: string
+): Promise<{ summary: string | null; provider: string | null; mode: string | null; status: string; updatedAt: unknown } | null> => {
+  if (userId) {
+    let document: any;
+    if (type === 'transcription') document = await db('transcriptions').where({ id: documentId }).first();
+    if (type === 'memo') document = await db('memos').where({ id: documentId }).first();
+    if (type === 'file') document = await db('project_files').where({ id: documentId }).first();
+    if (!document) return null;
+    const member = await db('project_members')
+      .where({ projectId: document.projectId, userId })
+      .first();
+    if (document.userId !== userId && !member) return null;
+  }
+
+  const record = await db('document_summaries').where({ documentId, type }).first();
+  if (!record) return null;
+  return {
+    summary: record.summary || null,
+    provider: record.provider || null,
+    mode: record.mode || null,
+    status: record.status || 'suggested',
+    updatedAt: record.updatedAt,
+  };
+};
+
+export const updateDocumentSummaryStatus = async (
+  documentId: string,
+  type: 'transcription' | 'memo' | 'file',
+  userId: string,
+  status: 'suggested' | 'validated' | 'rejected'
+): Promise<boolean> => {
+  let document: any;
+  if (type === 'transcription') document = await db('transcriptions').where({ id: documentId }).first();
+  if (type === 'memo') document = await db('memos').where({ id: documentId }).first();
+  if (type === 'file') document = await db('project_files').where({ id: documentId }).first();
+  if (!document) return false;
+
+  const member = await db('project_members')
+    .where({ projectId: document.projectId, userId })
+    .first();
+  if (document.userId !== userId && !member) return false;
+
+  const updated = await db('document_summaries')
+    .where({ documentId, type })
+    .update({
+      status,
+      updatedAt: new Date().toISOString(),
+    });
+  return updated > 0;
 };
 
 export const getProjectSummaries = async (projectId: string, userId: string): Promise<any[]> => {
@@ -390,5 +467,6 @@ export const generateProjectSummary = async (projectId: string, userId: string):
   }
 
   logger.info(`📝 [summary] Texte total collecté : ${allText.length} caractères`);
-  return generateSummary(allText);
+  const provenance = await generateSummary(allText);
+  return provenance.summary;
 };

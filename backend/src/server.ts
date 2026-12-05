@@ -69,6 +69,7 @@ import peerReviewRoutes from './routes/peerReviewRoutes';
 import writingAssistantRoutes from './routes/writingAssistantRoutes';
 import oauthRoutes from './routes/oauthRoutes';
 import integrationRoutes from './routes/integrationRoutes';
+import codingRoutes from './routes/codingRoutes';
 
 // Socket + DB + Services
 import { CollaborationSocketHandler } from './sockets/collaborationSocket';
@@ -289,6 +290,7 @@ app.use('/api/projects/:projectId/files', fileRoutes);
 app.use('/api/summaries', summaryRoutes);
 app.use('/api/entities', entityRoutes);
 app.use('/api/codes', codeRoutes);
+app.use('/api/codes', codingRoutes);
 app.use('/api/bibliography', bibliographyRoutes);
 app.use('/api/surveys', surveyRoutes);
 app.use('/api/field-data', fieldDataRoutes);
