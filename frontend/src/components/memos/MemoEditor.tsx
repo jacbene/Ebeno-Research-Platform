@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { useMemo } from '../../hooks/useMemo.js';
 import { useCoding } from '../../hooks/useCoding.js';
 import { 
@@ -63,6 +63,12 @@ const MemoEditor: React.FC<MemoEditorProps> = ({
   const [isEditing, setIsEditing] = useState(!memoId);
   const toast = useToast();
   const [showDeleteConfirm, setShowDeleteConfirm] = useState(false);
+  // 📝 Brouillons locaux (protection perte de données)
+  const [hasDraft, setHasDraft] = useState(false);
+  const currentMemoLoadedRef = useRef(false);
+  const draftCheckedRef = useRef(false);
+  const justSavedRef = useRef(false);
+  const draftKey = memoId ? `ebeno-memo-draft-${memoId}` : `ebeno-memo-new-${projectId}`;
 
   // Charger le mémo existant si memoId est fourni
   useEffect(() => {
@@ -78,16 +84,17 @@ const MemoEditor: React.FC<MemoEditorProps> = ({
   }, [fetchCodes]);
 
   // Mettre à jour l'état quand currentMemo change
-  useEffect(() => {
-    if (currentMemo && memoId) {
-      setTitle(currentMemo.title);
-      setContent(currentMemo.content);
-      setCodeId(currentMemo.codeId || '');
-      setDocumentId(currentMemo.documentId || '');
-      setTranscriptId(currentMemo.transcriptId || '');
-      setAnnotationId(currentMemo.annotationId || '');
-    }
-  }, [currentMemo, memoId]);
+useEffect(() => {
+  if (currentMemo && memoId) {
+    setTitle(currentMemo.title);
+    setContent(currentMemo.content);
+    setCodeId(currentMemo.codeId || '');
+    setDocumentId(currentMemo.documentId || '');
+    setTranscriptId(currentMemo.transcriptId || '');
+    setAnnotationId(currentMemo.annotationId || '');
+    currentMemoLoadedRef.current = true;
+  }
+}, [currentMemo, memoId]);
 
   const handleSave = async () => {
     if (!title.trim() || !content.trim()) {
@@ -95,6 +102,63 @@ const MemoEditor: React.FC<MemoEditorProps> = ({
       return;
     }
 
+// 📝 Restaurer un brouillon local (une seule fois, après chargement du mémo)
+useEffect(() => {
+  if (draftCheckedRef.current) return;
+  // Pour un mémo existant, attendre que currentMemo soit chargé
+  if (memoId && !currentMemoLoadedRef.current) return;
+  draftCheckedRef.current = true;
+
+  const saved = localStorage.getItem(draftKey);
+  if (!saved) return;
+
+  try {
+    const parsed = JSON.parse(saved) as { title?: string; content?: string; updatedAt?: number };
+    // Pour un mémo existant : si le brouillon = contenu DB, on le supprime
+    if (memoId && currentMemo
+      && parsed.title === currentMemo.title
+      && parsed.content === currentMemo.content) {
+      localStorage.removeItem(draftKey);
+      return;
+    }
+    setTitle(parsed.title || '');
+    setContent(parsed.content || '');
+    setHasDraft(true);
+    toast.addToast({
+      type: 'info',
+      title: 'Brouillon local restauré',
+      message: 'Des modifications non enregistrées ont été récupérées.',
+    });
+  } catch {
+    localStorage.removeItem(draftKey);
+  }
+}, [currentMemo, memoId, draftKey, toast]);
+
+// 📝 Sauvegarder automatiquement (debounce 1s)
+useEffect(() => {
+  if (!isEditing) return;
+  if (justSavedRef.current) {
+    justSavedRef.current = false;
+    return;
+  }
+  if (!title.trim() && !content.trim()) return;
+
+  const timer = setTimeout(() => {
+    try {
+      localStorage.setItem(draftKey, JSON.stringify({
+        title,
+        content,
+        updatedAt: Date.now(),
+      }));
+      setHasDraft(true);
+    } catch {
+      // localStorage plein ou indisponible — ignorer
+    }
+  }, 1000);
+
+  return () => clearTimeout(timer);
+}, [title, content, isEditing, draftKey]);
+    
     const memoData = {
       title: title.trim(),
       content: content.trim(),
@@ -112,9 +176,14 @@ const MemoEditor: React.FC<MemoEditorProps> = ({
       result = await createMemo(memoData);
     }
 
-    if (result.success && onSave) {
-      onSave(result.data);
-      if (!memoId) {
+if (result.success && onSave) {
+  // 📝 Effacer le brouillon local après sauvegarde réussie
+  justSavedRef.current = true;
+  try { localStorage.removeItem(draftKey); } catch { /* ignore */ }
+  setHasDraft(false);
+
+  onSave(result.data);
+  if (!memoId) {
         // Réinitialiser le formulaire après création
         setTitle('');
         setContent('');
@@ -388,6 +457,21 @@ const handleGenerateWithAI = async () => {
             <label className="block text-sm font-medium text-gray-700 mb-1">
               Titre *
             </label>
+{hasDraft && (
+  <div style={{
+    fontSize: '12px',
+    color: '#d97706',
+    backgroundColor: '#fef3c7',
+    padding: '6px 10px',
+    borderRadius: '6px',
+    marginBottom: '8px',
+    display: 'inline-flex',
+    alignItems: 'center',
+    gap: '6px',
+  }}>
+    📝 Brouillon local — non enregistré
+  </div>
+)}            
             <input
               type="text"
               value={title}
