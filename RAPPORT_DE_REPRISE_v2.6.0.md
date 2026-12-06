@@ -1,7 +1,7 @@
-# 📋 RAPPORT DE REPRISE — EBENO RESEARCH PLATFORM
+# 📋 RAPPORT DE REPRISE — EBENO RESEARCH PLATFORM (v2.6.0)
 
 Date de reprise : 16 Novembre 2026
-Version courante : **v2.5.0-minio-storage**
+Version courante : **v2.6.0**
 État global : 🟢 Self-Hosted Phase 2 terminé (95% souveraineté) | 🟡 Test end-to-end à faire | 🔴 Paiement en attente
 
 ---
@@ -578,5 +578,93 @@ Un audit externe a réévalué les correctifs. **Résultat : 5/5 constats de con
 - **CamPay (Mobile Money)** : Suspendu. En attente de l'implémentation de la vérification serveur (reconciliation).
 - **Frontend** : Le feature flag `VITE_PAYMENTS_ENABLED=false` désactive la modale de paiement et affiche un message "Bientôt disponible" sur la page Tarifs.
 - **Pour activer** : Passer `VITE_PAYMENTS_ENABLED=true` dans les variables d'environnement du frontend (Render) une fois les secrets configurés.
+
+---
+
+## Session 5-6 Déc 2026 — v2.6.0 : P0 Onboarding + P1 AI Vérifiable
+
+### 🎯 Objectif
+Transformer l'expérience des nouveaux utilisateurs (onboarding guidé) et rendre les résultats IA transparents et vérifiables (traçabilité scientifique).
+
+### ✅ P0 — Onboarding (livré)
+
+**5 templates de projet** : `blank`, `interview`, `observation`, `document`, `team`.
+Chaque template crée automatiquement :
+- **2-3 codes** pré-créés (ex : Motivation, Obstacles, Contexte pour `interview`)
+- **1-2 mémos-guides** expliquant les 5 prochaines étapes
+- **1 extrait d'exemple** prêt à coder pour `interview` et `observation`
+
+**Rendu Markdown** : les mémos sont désormais affichés avec titres, listes numérotées, puces et blockquotes via un CSS custom `.memo-markdown` (aucune dépendance à Tailwind Typography).
+
+**Fichiers modifiés** :
+- `backend/src/services/projectSeedService.ts` (nouveau)
+- `backend/src/controllers/projectController.ts`
+- `frontend/src/pages/Dashboard.tsx`
+- `frontend/src/pages/ProjectDetail.tsx`
+- `frontend/src/components/memos/MemoList.tsx`
+- `frontend/src/index.css`
+
+**Critère validé** : un étudiant ou chercheur peut créer un projet, y ajouter une source et identifier la prochaine action — sans accompagnement oral.
+
+### ✅ P1 — IA Vérifiable (livré)
+
+**Composant `AIProvenance`** (nouveau) :
+- Badges visuels : 🤖 **Suggéré par IA** (orange), ✅ **Vérifié par le chercheur** (vert), ❌ **Rejeté** (gris)
+- Fournisseur transparent : Ollama (local), DeepSeek (cloud), OpenAI (cloud), Deepgram (cloud)
+- Boutons inline : **[✓ Valider] [✕ Rejeter] [↺ Réinitialiser]**
+- Lien optionnel vers la source (prêt pour intégration future)
+
+**Intégré dans** :
+- `SummaryButton` — résumés IA de documents/mémos/transcriptions
+- `ThematicAnalysisPanel` — analyse thématique de codes
+
+**Fichiers modifiés** :
+- `frontend/src/components/AIProvenance.tsx` (nouveau)
+- `frontend/src/components/SummaryButton.tsx`
+- `frontend/src/components/ThematicAnalysisPanel.tsx`
+
+**Critère validé** : un utilisateur peut identifier ce qui vient de l'IA, ce qui a été validé par une personne et quelle source consulter.
+
+### 📊 Qualité (confirmée)
+
+| Métrique | Valeur |
+|---|---|
+| **TypeScript** | ✅ 0 erreur (frontend + backend) |
+| **Tests backend** | ✅ 83/83 passed (16 suites) |
+| **Tests E2E Docker** | ✅ 6/6 Playwright |
+| **Audit sécurité** | ✅ 8/8 findings corrigés |
+| **UX native** | ✅ 0 `window.alert` / `window.confirm` restant |
+
+### 📦 Commits clés
+
+| Commit | Description |
+|---|---|
+| `ce1fa15` | feat(onboarding): seed example content for project templates |
+| `90993af` | fix(memos): render memo content as Markdown |
+| `2b29200` | fix(memos): render memo content as Markdown in ProjectDetail |
+| `7d94d51` | fix(memos): use .memo-markdown class in ProjectDetail |
+| `511ea1b` | feat(ai): add AIProvenance badge component + integrate in SummaryButton |
+| `e9cc044` | feat(ai): integrate AIProvenance in ThematicAnalysisPanel |
+| `c0b60a9` | docs(release): sync static files to v2.6.0 |
+| `442c30d` | docs(report): rename session report to v2.6.0 |
+
+### 🏆 Release officielle
+
+**v2.6.0** publiée sur GitHub : [https://github.com/jacbene/Ebeno-Research-Platform/releases/tag/v2.6.0](https://github.com/jacbene/Ebeno-Research-Platform/releases/tag/v2.6.0)
+
+Tag : `v2.6.0` — **Onboarding + AI Verifiable**
+
+### 🚧 Prochaines étapes (P1/P2)
+
+- **P1 (court)** : Intégrer `AIProvenance` dans `SuggestedCodes` et `EntityList` (~40 min)
+- **P1 (moyen)** : Mobile / tablette / hors ligne (~4-6h)
+- **P1 (moyen)** : Accessibilité WCAG 2.2 AA (~6-8h)
+- **P2 (court)** : Équipes / labos (SSO, audit, REFI-QDA) (~2-3h)
+
+---
+
+**Dernière mise à jour** : 6 décembre 2026
+**Version courante** : v2.6.0
+**État global** : 🟢 P0 + P1 IA livrés, 83 tests verts, 0 erreur TS, audit sécurité validé.
 
 🚀 Fin du rapport
