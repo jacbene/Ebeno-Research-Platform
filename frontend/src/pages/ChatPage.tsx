@@ -791,7 +791,7 @@ const saveToProject = async () => {
         {error && (
           <div className="chat-error">
             ⚠️ {error}
-            <button onClick={() => setError(null)}>×</button>
+            <button onClick={() => setError(null)} aria-label="Fermer le message d'erreur">×</button>
           </div>
         )}
 

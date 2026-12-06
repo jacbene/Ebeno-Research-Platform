@@ -103,7 +103,7 @@ export const FileList: React.FC<FileListProps> = ({ projectId, onRefresh }) => {
               </div>
               <div>
                 <a href={`${API_BASE_URL}/${file.filePath}`} download style={{ marginRight: '8px', textDecoration: 'none', color: '#007bff' }}>⬇️</a>
-                <button onClick={() => deleteFile(file.id)} style={{ border: 'none', background: 'none', color: '#dc3545', cursor: 'pointer' }}>✕</button>
+                <button onClick={() => deleteFile(file.id)} aria-label={`Supprimer ${file.fileName || 'le fichier'}`} style={{ border: 'none', background: 'none', color: '#dc3545', cursor: 'pointer' }}>✕</button>
               </div>
             </div>
           ))}

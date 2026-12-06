@@ -99,7 +99,7 @@ const TemporalEvolutionChart: React.FC<TemporalEvolutionChartProps> = ({
             <button onClick={() => setChartType('area')} className={`px-3 py-1.5 rounded-md text-sm font-medium transition-colors ${chartType === 'area' ? 'bg-white shadow-sm text-gray-900' : 'text-gray-600 hover:text-gray-900'}`}>Aires</button>
           </div>
           {onExport && (
-            <button onClick={() => onExport('png')} className="flex items-center space-x-1 px-3 py-1.5 border border-gray-300 rounded-lg hover:bg-gray-50 text-sm">
+            <button onClick={() => onExport('png')} aria-label="Exporter en PNG" className="flex items-center space-x-1 px-3 py-1.5 border border-gray-300 rounded-lg hover:bg-gray-50 text-sm">
               <Download className="h-4 w-4" /><span>Exporter</span>
             </button>
           )}

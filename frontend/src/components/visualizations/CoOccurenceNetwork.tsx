@@ -119,9 +119,9 @@ const CooccurrenceNetwork: React.FC<CooccurrenceNetworkProps> = ({ data, onExpor
         <div className="flex items-center space-x-2">
           <button onClick={handleZoomIn} className="p-1.5 rounded-md hover:bg-gray-100 text-gray-600"><ZoomIn size={18} /></button>
           <button onClick={handleZoomOut} className="p-1.5 rounded-md hover:bg-gray-100 text-gray-600"><ZoomOut size={18} /></button>
-          <button onClick={handleResetZoom} className="p-1.5 rounded-md hover:bg-gray-100 text-gray-600"><Maximize size={18} /></button>
+          <button onClick={handleResetZoom} aria-label="Réinitialiser le zoom" className="p-1.5 rounded-md hover:bg-gray-100 text-gray-600"><Maximize size={18} /></button>
           {onExport && (
-            <button onClick={() => onExport('svg')} className="flex items-center space-x-1 px-3 py-1.5 border border-gray-300 rounded-lg hover:bg-gray-50 text-sm">
+            <button onClick={() => onExport('svg')} aria-label="Exporter en SVG" className="flex items-center space-x-1 px-3 py-1.5 border border-gray-300 rounded-lg hover:bg-gray-50 text-sm">
               <Download className="h-4 w-4" />
               <span>Exporter</span>
             </button>

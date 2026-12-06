@@ -20,9 +20,7 @@ export const AdminLayout = () => {
     <div className="min-h-screen bg-gray-900 text-white flex flex-col md:flex-row">
       <div className="md:hidden flex items-center justify-between p-4 bg-gray-800 border-b border-gray-700">
         <h2 className="text-xl font-bold text-red-500">Ebeno Admin</h2>
-        <button onClick={() => setIsSidebarOpen(!isSidebarOpen)} className="text-2xl">
-          {isSidebarOpen ? '✕' : '☰'}
-        </button>
+        <button onClick={() => setIsSidebarOpen(!isSidebarOpen)} aria-label={isSidebarOpen ? "Fermer le menu" : "Ouvrir le menu"} aria-expanded={isSidebarOpen} className="text-2xl">{isSidebarOpen ? '✕' : '☰'}</button>
       </div>
 
       <aside className={`${isSidebarOpen ? 'block' : 'hidden'} md:block w-full md:w-64 bg-gray-800 border-r border-gray-700 flex-col`}>

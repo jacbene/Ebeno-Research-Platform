@@ -85,7 +85,7 @@ const WordCloudVisualization: React.FC<WordCloudVisualizationProps> = ({ data, o
       <div className="flex justify-between items-center mb-4">
         <h3 className="text-lg font-semibold">Nuage de mots</h3>
         {onExport && (
-          <button onClick={() => onExport('svg')} className="flex items-center space-x-1 px-3 py-1.5 border border-gray-300 rounded-lg hover:bg-gray-50 text-sm">
+          <button onClick={() => onExport('svg')} aria-label="Exporter en SVG" className="flex items-center space-x-1 px-3 py-1.5 border border-gray-300 rounded-lg hover:bg-gray-50 text-sm">
             <Download className="h-4 w-4" />
             <span>Exporter</span>
           </button>

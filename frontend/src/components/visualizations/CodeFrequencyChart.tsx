@@ -120,10 +120,10 @@ const CodeFrequencyChart: React.FC<CodeFrequencyChartProps> = ({
           {chartType === 'bar' && (
             <div className="flex bg-gray-100 rounded-lg p-1">
               <button onClick={() => setViewMode('flat')} className={`px-3 py-1.5 rounded-md text-sm font-medium transition-colors ${viewMode === 'flat' ? 'bg-white shadow-sm text-gray-900' : 'text-gray-600 hover:text-gray-900'}`}>Plat</button>
-              <button onClick={() => setViewMode('grouped')} className={`px-3 py-1.5 rounded-md text-sm font-medium transition-colors ${viewMode === 'grouped' ? 'bg-white shadow-sm text-gray-900' : 'text-gray-600 hover:text-ray-900'}`}>Groupé</button>
+              <button onClick={() => setViewMode('grouped')} aria-label="Mode groupé" aria-pressed={viewMode === 'grouped'} className={`px-3 py-1.5 rounded-md text-sm font-medium transition-colors ${viewMode === 'grouped' ? 'bg-white shadow-sm text-gray-900' : 'text-gray-600 hover:text-ray-900'}`}>Groupé</button>
             </div>
           )}
-          {onExport && (<button onClick={() => onExport('png')} className="flex items-center space-x-1 px-3 py-1.5 border border-gray-300 rounded-lg hover:bg-gray-50 text-sm"><Download className="h-4 w-4" /><span>Exporter</span></button>)}
+            {onExport && (<button onClick={() => onExport('png')} aria-label="Exporter en PNG" className="flex items-center space-x-1 px-3 py-1.5 border border-gray-300 rounded-lg hover:bg-gray-50 text-sm"><Download className="h-4 w-4" /><span>Exporter</span></button>)}
         </div>
       </div>
 

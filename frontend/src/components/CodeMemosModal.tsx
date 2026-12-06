@@ -119,7 +119,7 @@ export const CodeMemosModal: React.FC<CodeMemosModalProps> = ({ isOpen, onClose,
             <span style={{ width: '16px', height: '16px', borderRadius: '50%', backgroundColor: codeColor }} />
             <h2 style={{ margin: 0, fontSize: '18px', color: '#111' }}>Notes : {codeName}</h2>
           </div>
-          <button onClick={onClose} style={{ background: 'none', border: 'none', fontSize: '24px', cursor: 'pointer', color: '#666' }}>×</button>
+          <button onClick={onClose} aria-label="Fermer" style={{ background: 'none', border: 'none', fontSize: '24px', cursor: 'pointer', color: '#666' }}>×</button>
         </div>
 
         <div style={{ marginBottom: '16px' }}>
@@ -184,7 +184,7 @@ export const CodeMemosModal: React.FC<CodeMemosModalProps> = ({ isOpen, onClose,
                           {new Date(memo.created_at).toLocaleString()}
                         </span>
                         <div style={{ display: 'flex', gap: '8px' }}>
-                          <button onClick={() => handleStartEdit(memo)} style={{ background: 'none', border: 'none', color: '#4A6CF7', cursor: 'pointer', fontSize: '12px', fontWeight: 'bold' }}>
+                          <button onClick={() => handleStartEdit(memo)} aria-label={`Modifier le mémo ${memo.content ? memo.content.substring(0, 30) : ''}`} style={{ background: 'none', border: 'none', color: '#4A6CF7', cursor: 'pointer', fontSize: '12px', fontWeight: 'bold' }}>
                             ✏️ Modifier
                           </button>
                           <button onClick={() => handleDeleteMemo(memo.id)} style={{ background: 'none', border: 'none', color: '#dc3545', cursor: 'pointer', fontSize: '12px' }}>
