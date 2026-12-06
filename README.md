@@ -197,6 +197,8 @@ La seconde commande supprime les conteneurs et le volume de base de données pro
 | [docs/AMELIORATIONS_PRODUIT.md](./docs/AMELIORATIONS_PRODUIT.md) | Produit / utilisateurs | Priorités pour une expérience simple, accessible et multi-appareil |
 | [RAPPORT_DE_REPRISE_v2.6.0.md](./RAPPORT_DE_REPRISE_v2.6.0.md) | Équipe dev | Rapport de session |
 | [DATA_GOVERNANCE.md](./DATA_GOVERNANCE.md) | DSI / DPO | Politique de gouvernance des données (RGPD, sauvegardes, rétention) |
+| [MOBILE_GUIDE.md](./MOBILE_GUIDE.md) | Chercheurs terrain | Guide mobile/tablette (PWA, offline, brouillons) |
+
 ---
 
 ## 🤝 Support & Contact
