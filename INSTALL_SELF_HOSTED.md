@@ -1,7 +1,7 @@
 # Installation Ebeno Research Platform — Self-Hosted
 
 **Guide pour institutions académiques**  
-Version documentée : 2.5.0 — Dernière mise à jour : 3 décembre 2026
+Version documentée : 2.6.0 — Dernière mise à jour : 6 décembre 2026
 
 > 🎯 **Objectif** : déployer la plateforme Ebeno Research sur vos propres serveurs, avec une **souveraineté totale sur les données de recherche**. Aucune donnée n'est envoyée à des services cloud tiers pour l'IA (sauf fallback optionnel explicitement activé).
 

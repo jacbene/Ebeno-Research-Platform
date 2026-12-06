@@ -20,6 +20,42 @@ Format basé sur [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/).
 
 ---
 
+## [2.6.0] — 2026-12-06
+
+### Ajouté
+
+#### P0 Onboarding
+- **5 project templates** au choix : `blank`, `interview`, `observation`, `document`, `team`
+- **Seed automatique** par template : 2-3 codes pré-créés + 1-2 mémos guides explicatifs
+- **Rendu Markdown** dans `ProjectDetail` et `MemoList` (CSS custom `.memo-markdown`,
+  pas de dépendance Tailwind Typography)
+- **Bannière onboarding** dismissable avec 5 boutons cliquables
+
+#### P1 AI Verifiable
+- Nouveau composant **`AIProvenance`** : badges visuels Suggéré/Validé/Rejeté
+- Affiche le **fournisseur** (Ollama/DeepSeek/OpenAI) + **mode** (local/cloud)
+- Boutons inline **[✓ Valider] [✕ Rejeter] [↺ Réinitialiser]**
+- Intégré dans :
+  - `SummaryButton` (résumés IA)
+  - `ThematicAnalysisPanel` (analyse thématique)
+
+### Corrigé
+- **`ProjectDetail.tsx`** : JSX restauré (commit `b263fd3` avait cassé l'imbrication via un `sed` mal ciblé)
+- **`MemoList.tsx`** : classe `.prose` → `.memo-markdown` (Tailwind Typography non installé)
+
+### Modifié
+- **`README.md`** : badges version `2.6.0`, tests `83`
+- **`package.json`** (racine, frontend, backend) : versions synchronisées à `2.6.0`
+
+### Notes
+- **Souveraineté** : 5/5 briques (Ollama, MinIO, Whisper, SMTP, GlitchTip)
+- **TypeScript** : 0 erreur (frontend + backend)
+- **Tests** : 83/83 passed (16 suites)
+- **Sécurité** : 8/8 findings corrigés (audit externe)
+- **UX** : 0 `window.alert` / `window.confirm` restant
+
+---
+
 ## [2.5.0] — 2026-12-03
 
 ### Ajouté

@@ -4,12 +4,12 @@
 
 **Plateforme collaborative d'analyse qualitative et de gestion de projets de recherche pour les Sciences Humaines et Sociales (SHS).**
 
-[![Tests](https://img.shields.io/badge/tests-68%20passed-brightgreen)]()
+[![Tests](https://img.shields.io/badge/tests-83%20passed-brightgreen)]()
 [![TypeScript](https://img.shields.io/badge/TypeScript-5.x-blue)]()
 [![Déploiement](https://img.shields.io/badge/d%C3%A9ploiement-self--hosted-success)]()
 [![License](https://img.shields.io/badge/license-Proprietary-red)]()
 [![Docker](https://img.shields.io/badge/docker-compose%2014%20services-2496ED)]()
-[![Version](https://img.shields.io/badge/version-2.5.0-blue)]()
+[![Version](https://img.shields.io/badge/version-2.6.0-blue)]()
 
 [Documentation technique](./INSTALL_SELF_HOSTED.md) · [Guide université](./GUIDE_DEPLOIEMENT_UNIVERSITE.md) · [Signaler un bug](https://github.com/jacbene/Ebeno-Research-Platform/issues)
 [![Site Vitrine](https://img.shields.io/badge/Site_Vitrine-Live-success)](https://showcase.ebenoresearch.com/)
@@ -195,7 +195,7 @@ La seconde commande supprime les conteneurs et le volume de base de données pro
 | [INSTALL_SELF_HOSTED.md](./INSTALL_SELF_HOSTED.md) | DSI / DevOps | Guide technique complet (15 sections) |
 | [GUIDE_DEPLOIEMENT_UNIVERSITE.md](./GUIDE_DEPLOIEMENT_UNIVERSITE.md) | Décideurs / VP Recherche | Business case + plan 4 semaines |
 | [docs/AMELIORATIONS_PRODUIT.md](./docs/AMELIORATIONS_PRODUIT.md) | Produit / utilisateurs | Priorités pour une expérience simple, accessible et multi-appareil |
-| [RAPPORT_DE_REPRISE_v2.5.0.md](./RAPPORT_DE_REPRISE_v2.5.0.md) | Équipe dev | Rapport de session |
+| [RAPPORT_DE_REPRISE_v2.6.0.md](./RAPPORT_DE_REPRISE_v2.6.0.md) | Équipe dev | Rapport de session |
 
 ---
 

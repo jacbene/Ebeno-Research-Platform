@@ -1,6 +1,6 @@
 {
   "name": "ebeno-research-platform",
-  "version": "1.0.0",
+  "version": "2.6.0",
   "description": "Plateforme de recherche collaborative en Sciences Humaines et Sociales",
   "scripts": {
     "dev": "concurrently \"npm run dev:backend\" \"npm run dev:frontend\"",
