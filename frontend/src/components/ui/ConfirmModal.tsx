@@ -1,6 +1,7 @@
 // frontend/src/components/ui/ConfirmModal.tsx
 import React from 'react';
 import { useTranslation } from 'react-i18next';
+import { useFocusTrap } from '../../hooks/useFocusTrap';
 
 interface ConfirmModalProps {
   isOpen: boolean;
@@ -18,13 +19,14 @@ export const ConfirmModal: React.FC<ConfirmModalProps> = ({
   confirmText, cancelText, isDanger = false
 }) => {
   const { t } = useTranslation();
+  const containerRef = useFocusTrap(isOpen, onCancel);
   if (!isOpen) return null;
 
   return (
     <div style={{ position: 'fixed', inset: 0, backgroundColor: 'rgba(0,0,0,0.5)', display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 10000, padding: '20px' }}>
-      <div style={{ backgroundColor: '#fff', borderRadius: '12px', padding: '24px', maxWidth: '420px', width: '100%', boxShadow: '0 20px 60px rgba(0,0,0,0.3)' }}>
-        <h3 style={{ margin: '0 0 12px 0', fontSize: '18px', fontWeight: 'bold', color: '#1a1a1a' }}>
-          {title}
+      <div ref={containerRef} role="dialog" aria-modal="true" aria-labelledby="confirm-modal-title" style={{ backgroundColor: '#fff', borderRadius: '12px', padding: '24px', maxWidth: '420px', width: '100%', boxShadow: '0 20px 60px rgba(0,0,0,0.3)' }}>
+        <h3 id="confirm-modal-title" style={{ margin: '0 0 12px 0', fontSize: '18px', fontWeight: 'bold', color: '#1a1a1a' }}>
+           {title}
         </h3>
         <p style={{ color: '#666', fontSize: '14px', marginBottom: '24px', lineHeight: 1.5 }}>
           {message}
