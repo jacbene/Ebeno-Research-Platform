@@ -3,6 +3,7 @@ import axios from 'axios';
 import { useTheme } from '../context/ThemeContext';
 import { theme } from '../theme';
 import { Button } from './ui/Button';
+import { AIProvenance } from './AIProvenance';
 import { Badge } from './ui/Badge';
 import { api } from '../services/api';
 import { useToast } from '../context/ToastContext';
@@ -123,23 +124,31 @@ export const SuggestedCodes: React.FC<SuggestedCodesProps> = ({ projectId }) => 
         </Button>
       </div>
 
-      <div
-        role="note"
-        style={{
-          marginBottom: theme.spacing.md,
-          padding: theme.spacing.sm,
-          borderLeft: `4px solid ${colors.info}`,
-          backgroundColor: colors.gray[100],
-          borderRadius: theme.borderRadius.sm,
-          color: colors.gray[700],
-          fontSize: '13px',
-        }}
-      >
-        Calculées côté serveur par fréquence de mots dans les mémos, transcriptions et fichiers pris en charge du projet.
-        Ce ne sont pas des résultats générés par un modèle d’IA ni des codes validés scientifiquement ; les occurrences
-        sont agrégées au niveau du projet et ne pointent pas vers une source individuelle. Vérifiez le corpus avant
-        de retenir une piste.
-      </div>
+<div
+  role="note"
+  style={{
+    marginBottom: theme.spacing.md,
+    padding: theme.spacing.sm,
+    borderLeft: `4px solid ${colors.info}`,
+    backgroundColor: colors.gray[100],
+    borderRadius: theme.borderRadius.sm,
+    color: colors.gray[700],
+    fontSize: '13px',
+  }}
+>
+  <AIProvenance
+    provider="heuristic"
+    mode="local"
+    status="suggested"
+    compact
+  />
+  <p style={{ margin: '8px 0 0 0' }}>
+    Calculées côté serveur par fréquence de mots dans les mémos, transcriptions et fichiers du projet.
+    Ce ne sont pas des résultats générés par un modèle d'IA ni des codes validés scientifiquement ;
+    les occurrences sont agrégées au niveau du projet et ne pointent pas vers une source individuelle.
+    Vérifiez le corpus avant de retenir une piste.
+  </p>
+</div>
 
       {errorMessage && (
         <div

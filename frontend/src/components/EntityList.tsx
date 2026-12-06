@@ -68,14 +68,30 @@ export const EntityList: React.FC<EntityListProps> = ({ projectId }) => {
 
   return (
     <div style={{ marginTop: theme.spacing.md }}>
-      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: theme.spacing.md }}>
-        <h3 style={{ margin: 0, fontSize: theme.typography.fontSize.lg, color: colors.dark }}>
-          🏷️ Entités extraites
-        </h3>
-        <Button variant="primary" size="sm" onClick={extractAllEntities} disabled={extracting}>
-          {extracting ? '⏳ Extraction...' : '🔄 Extraire tout'}
-        </Button>
-      </div>
+<div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: theme.spacing.sm }}>
+  <h3 style={{ margin: 0, fontSize: theme.typography.fontSize.lg, color: colors.dark }}>
+    🏷️ Entités extraites
+  </h3>
+  <Button variant="primary" size="sm" onClick={extractAllEntities} disabled={extracting}>
+    {extracting ? '⏳ Extraction...' : '🔄 Extraire tout'}
+  </Button>
+</div>
+
+<div
+  role="note"
+  style={{
+    marginBottom: theme.spacing.md,
+    padding: theme.spacing.sm,
+    backgroundColor: colors.gray[100],
+    borderLeft: `4px solid ${colors.info}`,
+    borderRadius: theme.borderRadius.sm,
+    fontSize: '13px',
+    color: colors.gray[700],
+  }}
+>
+  🏷️ <strong>Extraction automatique par règles NER</strong> (reconnaissance d'entités nommées) — pas de modèle IA.
+  Vérifiez toujours les entités dans le texte source avant de les utiliser dans une analyse.
+</div>
 
       {loading ? (
         <p>Chargement des entités...</p>
